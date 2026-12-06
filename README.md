@@ -1,5 +1,9 @@
 # Ritmolux
 
+[![CI](https://github.com/IgorKonovalov/Ritmolux/actions/workflows/ci.yml/badge.svg)](https://github.com/IgorKonovalov/Ritmolux/actions/workflows/ci.yml)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
+[![Release](https://img.shields.io/github/v/release/IgorKonovalov/Ritmolux)](https://github.com/IgorKonovalov/Ritmolux/releases)
+
 ![A neon kaleidoscopic mandala: a deep violet eight-lobed core ringed by cyan and magenta
 petals, with pale swept arcs opening outward into black](docs/images/hero.png)
 
