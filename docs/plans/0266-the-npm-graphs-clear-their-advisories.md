@@ -203,7 +203,7 @@ flowchart LR
 | 1 — The site takes astro 7.4 and a fresh lockfile | dev | done | 9d4eb865 |
 | 2 — The studio takes its in-range bumps and a fresh lockfile | studio-builder | done | 2ea194b9 |
 | 3 — The studio moves to zod 4 | studio-builder | done | 54eb9430 |
-| 4 — The studio still edits a preset | studio-builder | done | (this commit) |
+| 4 — The studio still edits a preset | studio-builder | done | 5f1ef94e |
 
 ### Notes
 
@@ -323,13 +323,13 @@ Gates: typecheck, lint exit 0; test 50 files, 448 passed.
 
 ### Close triggers
 
-- **`presets/` touched:**
+- **`presets/` touched:** none
 - **Plan header `Closes:`** none
-- **What shipped:**
-- **Operator docs touched:**
-- **Backlog probes (`node scripts/check-backlog-claims.mjs`):**
-- **Full suite:**
-- **Outstanding `human` phases:**
+- **What shipped:** fix-only (dependency bumps: site astro and lockfile; studio electron, vite, vitest, typescript-eslint, zod 4 and lockfile), plus tests and the ui-shots walk step
+- **Operator docs touched:** none in the implementer phases (`docs/developing.md` moved in the orchestrator's amendment 5801b6ec)
+- **Backlog probes (`node scripts/check-backlog-claims.mjs`):** exit 0, 48 reductions hold across 23 live entries (3 unprobeable)
+- **Full suite:** at 5f1ef94e: `cargo fmt --all --check` 0, clippy `-D warnings` 0, `nextest -P fast` 2011 passed, 111 skipped; `lane-check.sh 12 16G golden,attractor,reaction_diffusion,background_composite,ink,reactivity,animation,sanity,distinctness full` exit 0, 117 passed, 3 skipped (on lavapipe). Studio: typecheck, lint 0; test 50 files, 448 passed
+- **Outstanding `human` phases:** none
 
 ## Followups (after this lands)
 
