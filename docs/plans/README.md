@@ -4,7 +4,7 @@ The one-minute "what's in flight" view. Read this first each session instead of
 re-deriving state from `git log`. Completed plans move to `done/`; their full
 close write-ups move to [README-archive.md](README-archive.md).
 
-**Next free number: 0266** (ADRs are a separate sequence — next free there is **0274**; 0200 is reserved for Plan 0186 Phase 2.)
+**Next free number: 0267** (ADRs are a separate sequence — next free there is **0274**; 0200 is reserved for Plan 0186 Phase 2.)
 
 <!-- toc:begin depth=3 -->
 - [Active roster](#active-roster)
@@ -47,6 +47,7 @@ place. The plan file carries the real link.
 | [0243](0243-the-full-suite-gets-faster.md) | The full suite gets faster | approved | dev | Human-started, not conductor. Measures llvmpipe thread caps, batch size, priority; applies only what beats baseline 3 of 3. |
 | [0264](0264-voxel-neon-and-ice-become-their-own-worlds.md) | Voxel Neon and Ice become their own worlds | approved | human | Backlog 0297. Content only, all phases `human`: the owner starts `/preset-author` with the brief. Not for the conductor. |
 | [0265](0265-the-orchestrator-replaces-the-conductor.md) | The orchestrator replaces the conductor | approved | dev, human | ADR-0273. Human-started. Harness moves to the private LLM_Skills repo; conductor deleted only after Phase 5's shake-down. |
+| [0266](0266-the-npm-graphs-clear-their-advisories.md) | The npm graphs clear their advisories | draft | dev, studio-builder, human | Chore. The ADR-0244 audit gate is red on zod (no 3.x fix, so a zod 4 migration) and cross-spawn. Takes every fixable bump; the electron-builder chain has no upstream fix and stays. |
 <!-- roster:end -->
 
 ~~**Added 2026-09-14 - [0170], [0171], [0172] and [0173] are approved, and they run as two

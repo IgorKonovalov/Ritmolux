@@ -1,0 +1,190 @@
+# 0266 — The npm graphs clear their advisories
+
+> **Status:** draft
+> **Created:** 2026-12-06
+> **Owner skill(s):** dev, studio-builder, human
+> **Related ADRs:** [ADR-0244](../adrs/0244-the-npm-graphs-are-gated-like-the-cargo-graph-and-an-install-script-runs-by-name.md) (the gate and its lines, unchanged)
+
+## TL;DR
+
+A dependency chore. It turns `scripts/check-npm-audit.mjs` green again and takes every fix the two
+npm graphs can take today. `site/` moves to astro 7.4.14 and refreshes its lockfile. `studio/` takes
+its in-range bumps (electron 44.12.1, vite 8.4.1, vitest 5.1.2, typescript-eslint 8.74.0, plus a
+lockfile refresh) and migrates from zod 3.23.8 to zod 4.6.7, because zod has no fixed 3.x release.
+Nothing changes for a user. What changes is that the CI `npm audit` job exits 0, and the advisories
+it prints below its line drop from about 40 to the few with no upstream fix.
+
+## Context & problem
+
+The owner asked for the npm-audit advisories in `site/` and `studio/` to be fixed. A reading taken
+on 2026-12-06 (`node scripts/check-npm-audit.mjs`, npm 11.21.3, Node 26.14.0) shows:
+
+- **The gate is red on two advisories:**
+  - `GHSA-mrhx-c7xc-m3w5`, zod (high), in the studio's **shipped** graph, where the line is `high`.
+    Its fixed range starts at 4.6.6, and the 3.x line has no fixed release, so no bump within 3.x
+    clears it.
+  - `GHSA-ghv9-86vm-4v8m`, cross-spawn 7.0.6 (critical), in the studio's full graph, reached through
+    `cross-env` and `electron-builder`'s `builder-util`. Both ask for `^7.0.6`, and 7.1.2 is
+    published, so a lockfile refresh clears it.
+- **site/ has 13 advisories under the line: 3 low, 3 moderate, 7 high.** Every one is fixable. The
+  direct one is astro (7.3.1 → 7.4.14, minor). The rest are transitive: devalue, dompurify, katex
+  through mermaid, postcss-selector-parser, sharp, smol-toml, source-map-js, undici, vite and zod.
+- **studio/ has 29 under or at the line.** The fixable ones are electron 44.4.3 → 44.12.1, vite
+  8.3.0 → 8.4.1, vitest 5.0.1 → 5.1.2, `@typescript-eslint/*` 8.70.1 → 8.74.0, zod (above), and
+  transitive packages a lockfile refresh reaches: cross-spawn, brace-expansion, fast-uri,
+  follow-redirects, joi, source-map-js, tar and undici. The electron-builder chain (`@electron/asar`,
+  `@electron/universal`, `glob`, `minimatch`, `rimraf`, `temp`, `electron-winstaller`) has **no
+  upstream fix**: npm's only offer is a downgrade to electron-builder 25.1.0, which is not a fix.
+
+## Decision
+
+Take every fix the registry offers. Clear zod with a real migration to zod 4. Leave the
+no-fix electron-builder chain printed below the gate's line, where ADR-0244 already puts a moderate
+in the full graph. We rejected **an allow-list entry for zod**, which costs nothing now but leaves a
+high advisory in the one graph that ships, behind a pin that grows harder to move with each zod
+release. We rejected **allow-list entries for every leftover advisory** (a zero-print audit): that
+spends the allow file's reviewed reasons on advisories that already pass the gate, and it hides the
+day an upstream fix appears.
+
+## Architecture diagram
+
+```mermaid
+flowchart LR
+    subgraph site["site/ (never shipped)"]
+        A[astro 7.4.14 + lockfile refresh]
+    end
+    subgraph studio["studio/ (ships in the studio zip)"]
+        B[in-range bumps + lockfile refresh]
+        C[zod 3 -> 4 in 5 files]
+    end
+    G{{scripts/check-npm-audit.mjs<br/>CI job, ADR-0244}}
+    A --> G
+    B --> G
+    C --> G
+```
+
+## Implementation phases
+
+### Phase 1 — The site takes astro 7.4 and a fresh lockfile
+
+- **Owner skill:** dev
+- **What:** Bump `site/package.json`'s `astro` pin to 7.4.14, along with `@astrojs/starlight`,
+  `@astrojs/markdown-remark` and `rehype-mermaid` wherever astro 7.4.14's peer range requires it. Then
+  regenerate `site/package-lock.json` with `npm --prefix site install`, which lets the transitive
+  fixes (devalue, dompurify, katex, mermaid, sharp, smol-toml, source-map-js, undici, vite, zod,
+  postcss-selector-parser) resolve within their ranges. Pins stay exact, as they are now.
+- **Files touched:** `site/package.json`, `site/package-lock.json`.
+- **Done when:**
+  - `npm --prefix site audit` reports 0 vulnerabilities. If an advisory has no fix in any published
+    version, the log names it with its GHSA id and it stays below the line.
+  - `npm --prefix site ci && npm --prefix site run build` succeeds, and the built site still
+    renders its mermaid diagrams as inline SVG (ADR-0171). Spot-check `how-it-works` in `site/dist/`.
+  - `node scripts/check-site-links.mjs` and `node scripts/check-site-routes.mjs` exit 0.
+
+### Phase 2 — The studio takes its in-range bumps and a fresh lockfile
+
+- **Owner skill:** studio-builder
+- **What:** Bump the exact pins `electron` 44.4.3 → 44.12.1, `vite` 8.3.0 → 8.4.1, `vitest` 5.0.1
+  → 5.1.2, and `@typescript-eslint/eslint-plugin` and `@typescript-eslint/parser` 8.70.1 → 8.74.0.
+  Then regenerate `studio/package-lock.json` so that cross-spawn (≥ 7.1.1), brace-expansion,
+  fast-uri, follow-redirects, joi, source-map-js, tar and undici resolve to fixed releases. Bumping
+  electron strands its `allowScripts` entry, so re-approve it as `electron@44.12.1`
+  (`docs/developing.md`, "npm 11 runs a dependency's install script only when `allowScripts` names
+  it"). Move `electron-builder` to 26.18.0 **only if** that clears an advisory in
+  `npm --prefix studio audit`. Otherwise leave it at 26.15.3: a packager bump that fixes nothing is
+  a release risk for no gain.
+- **Files touched:** `studio/package.json`, `studio/package-lock.json`.
+- **Done when:**
+  - `node scripts/check-npm-audit.mjs` lists exactly one blocking reading, zod
+    `GHSA-mrhx-c7xc-m3w5`, and the cross-spawn critical is gone.
+  - `npm --prefix studio audit` shows no advisory with a fix available except zod's.
+  - `npm --prefix studio run typecheck`, `npm --prefix studio run lint` and
+    `npm --prefix studio test` exit 0.
+  - `npx --prefix studio electron --version` prints `v44.12.1`, and
+    `npm --prefix studio install-scripts ls` prints *No packages with unreviewed install scripts.*
+    In a lane, the Electron binary follows the lane-electron-stub workaround the orchestrator already
+    uses, if the download fails there.
+
+### Phase 3 — The studio moves to zod 4
+
+- **Owner skill:** studio-builder
+- **What:** Pin `zod` to 4.6.7. Move the five importing files to the zod 4 API:
+  `shared/protocol.ts`, `shared/schema.ts`, `shared/judging.ts`, `shared/render.ts` and
+  `electron/render/job.ts`. Zod 4 changes some semantics, and each needs reading where the studio
+  relies on it: `.strict()` objects, `z.record` (now two arguments), `.default()` and `.optional()`
+  interplay, and the wording of issue messages. `shared/render.ts:120` and
+  `electron/render/job.ts:85` build user-facing errors from `issues[0].path` and `.message`. Keep
+  their prefixes unchanged; the zod-authored tail may read differently.
+- **Files touched:** `studio/package.json`, `studio/package-lock.json`, the five files above, and
+  any test under `studio/test/` that asserts a zod-authored message.
+- **Done when:**
+  - `node scripts/check-npm-audit.mjs` exits 0. Nothing in the studio's shipped graph is high, and
+    nothing in any graph is critical.
+  - `npm --prefix studio run typecheck`, `lint` and `test` exit 0, and no test was deleted or
+    loosened to get there. Each test whose expected message changed is named in the log.
+  - A malformed render job and a malformed bar grid are still rejected with their existing
+    `the job file is not one this studio reads:` and `the bar grid is not one the studio reads:`
+    prefixes and the failing path. A test covers each if none does today.
+  - `npm --prefix studio run build` succeeds.
+
+### Phase 4 — The studio still edits a preset
+
+- **Owner skill:** human
+- **Blocks merge:** no
+- **What:** The owner opens the studio built from the merged tree (`npm --prefix studio run dev` or
+  `start`) against a player. The owner loads a shipped preset, drags one param and edits one
+  expression, and checks that the preview follows and that an expression error still surfaces.
+  This covers the Electron 44.12 and zod 4 changes on a live window, which no agent may open.
+- **Files touched:** none.
+- **Done when:** The owner reports the session worked, or files a fix.
+
+## Risks & open questions
+
+- **astro 7.4 and Starlight 0.42 may not agree.** If astro 7.4.14 needs a newer Starlight, the
+  phase takes the matching one, and the risk becomes Starlight's config and CSS drifting. The site
+  gates and the build catch structural breaks. A visual regression on the live site is caught
+  after the push, as with every site change.
+- **Zod 4 may change a parse result, not just a message.** `.default()` inside `.optional()` and
+  `z.record` key handling changed meaning between 3 and 4. A protocol message the studio accepted
+  could be rejected, or the reverse. The protocol tests (`shared/protocol.ts` against
+  `docs/specs/0003`) are the guard. A divergence the tests do not cover is a gap to close in this
+  phase, not a followup.
+- **The audit reading moves without a commit.** A new advisory can appear between the draft and the
+  phase. The done-whens are written against "a fix available"; they are not an exact count, so a
+  newly published fixable advisory is taken in the same phase, and a new no-fix one is logged.
+- **Electron 44.12.1 downloads a new binary.** A lane on Node 26 has hit electron's extract-zip
+  failure before. The workaround is the orchestrator's, and it is not a reason to skip the bump.
+
+## What this plan does NOT do
+
+- It does not replace electron-builder or work around its `glob`/`minimatch`/`asar` chain. That
+  waits for an upstream release, and the gate does not fail on it.
+- It does not add allow-list entries. `npm-audit.allow.json` stays empty.
+- It does not change the gate's lines, which ADR-0244 holds. It also does not move the gate onto the
+  pre-push roster.
+- It does not take major bumps no advisory requires: React 19, TypeScript 6, ESLint 10 and the like.
+
+## Implementation log
+
+**Lane:** _(not started)_
+
+| phase | owner | state | commit |
+|---|---|---|---|
+| 1 — The site takes astro 7.4 and a fresh lockfile | dev | not started | |
+| 2 — The studio takes its in-range bumps and a fresh lockfile | studio-builder | not started | |
+| 3 — The studio moves to zod 4 | studio-builder | not started | |
+| 4 — The studio still edits a preset | human | not started | |
+
+### Notes
+
+### Close triggers
+
+- **`presets/` touched:**
+- **Plan header `Closes:`** none
+- **What shipped:**
+- **Operator docs touched:**
+- **Backlog probes (`node scripts/check-backlog-claims.mjs`):**
+- **Full suite:**
+- **Outstanding `human` phases:**
+
+## Followups (after this lands)
