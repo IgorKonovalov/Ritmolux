@@ -139,14 +139,23 @@ flowchart LR
 > Amended 2026-12-06 by the orchestrator on the owner's decision: the check runs unattended under
 > a virtual X display (`xorg-server-xvfb`, now in the Arch package list), so it moves from `human`
 > to `studio-builder` and puts no window on the owner's desktop.
+>
+> Amended again 2026-12-06 on the owner's answer: the player drops a preset whose on-screen
+> expression stops parsing, so the error surfaces in the problems list, not in the editor; and the
+> studio never removes a reported problem, so "the error clears" became "the restored preset is
+> back with no new error". The walk forks first and gains the X11 platform switch.
 
 - **Owner skill:** studio-builder
 - **What:** Extend the `ui-shots` walk (`studio/scripts/ui-shots.mjs`) with one expression step on
-  the fixture preset: type an expression that cannot parse into one param's expression editor,
-  wait for the studio to surface the player's error for it, capture that state, then restore the
-  original expression and wait for the error to clear. The step fails by name if either state is
-  not reached, like every other step. Then build the studio and run the whole walk off-screen
-  against a windowless player built from this tree:
+  the fixture preset. First fork it, since an edit to a preset the studio did not create opens the
+  fork prompt (ADR-0189). Then type an expression that cannot parse into one param's expression
+  editor, wait for that preset's `preset_error` to appear in the problems list or modal, and
+  capture that state. Then restore the original expression and wait for the restored preset to be
+  back on screen with no new error after its reload. The step fails by name if either state is
+  not reached, like every other step. Also make the walk pass `--ozone-platform=x11` to Electron
+  whenever `DISPLAY` is set: this session exports `OZONE_PLATFORM=wayland`, so Electron under
+  `xvfb-run` otherwise looks for Wayland and exits. Then build the studio and run the whole walk
+  off-screen against a windowless player built from this tree:
   `env -u WAYLAND_DISPLAY xvfb-run -a npm --prefix studio run ui-shots`, under the lane's GPU lock.
   The walk already loads a shipped preset, moves a slider and opens the problems modal; with the
   new step it covers the Electron 44.12 and zod 4 changes on a live studio.
@@ -156,7 +165,7 @@ flowchart LR
     owner's desktop.
   - The PNGs under `studio/target/ui-audit/` were read: the preset view shows the fixture preset with a
     live preview, the slider state differs from the one before it, and the expression-error
-    capture shows the error. The log names the run's output directory.
+    capture shows the error in the problems list or modal. The log names the run's output directory.
   - `npm --prefix studio run typecheck`, `lint` and `test` still exit 0.
 
 ## Risks & open questions
@@ -305,3 +314,7 @@ path empty, naming the key); `z.number()` now refuses Infinity, which JSON canno
 - **Outstanding `human` phases:**
 
 ## Followups (after this lands)
+
+- **The studio never retires a reported problem.** `usePlayerEvents` keeps up to 32 problems and a
+  clean reload of the same preset removes none, so a fixed preset still shows its old error. Found
+  by Phase 4 (2026-12-06); a candidate studio plan for the architect.
