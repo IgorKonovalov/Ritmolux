@@ -416,4 +416,11 @@ owner's instruction; the log's `**Full suite:**` bullet is the record and the pr
   on main, not yet pushed. Translation advisory: `docs/how-it-works.ru.md` and `docs/running.ru.md`, neither moved
   by this plan. `presets/` untouched: no curation verdict owed. No `Closes:` header.
 
+**After the close (2026-12-06):** the owed pre-push run passed on e1b40b6f (fmt, clippy, rustdoc,
+the Node gates, the studio steps; nextest 2011 run, 2011 passed, 111 skipped) and `main` went up
+40226d40..e1b40b6f. The major is repaired: the owner moved the stray `CLAUDE.md` aside and re-ran
+`link.sh`, which `--check` now passes. LLM_Skills 0092970 replaces "edit through the link" with
+"edit the real path in LLM_Skills" in its README, the `llm-skills` skill and this repository's
+`CLAUDE.md`, and 3985785 fixes the `tools/` tree's box drawing.
+
 ## Followups (after this lands)
