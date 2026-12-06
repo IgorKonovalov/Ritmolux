@@ -192,7 +192,7 @@ flowchart LR
 | phase | owner | state | commit |
 |---|---|---|---|
 | 1 — The site takes astro 7.4 and a fresh lockfile | dev | done | 9d4eb865 |
-| 2 — The studio takes its in-range bumps and a fresh lockfile | studio-builder | not started | |
+| 2 — The studio takes its in-range bumps and a fresh lockfile | studio-builder | done | (this commit) |
 | 3 — The studio moves to zod 4 | studio-builder | not started | |
 | 4 — The studio still edits a preset | studio-builder | not started | |
 
@@ -223,6 +223,30 @@ postcss-selector-parser 7.2.1, source-map-js 1.3.0.
   `node scripts/check-site-routes.mjs`: exit 0, 260 routes.
 - Lane gate: `cargo fmt --all --check` ok, `cargo clippy --workspace --all-targets -D warnings` ok,
   `cargo nextest run --workspace -P fast` 2011 passed, 111 skipped, 0 failed.
+
+**Phase 2 (studio-builder).** Pins moved: electron 44.4.3 -> 44.12.1, vite 8.3.0 -> 8.4.1,
+vitest 5.0.1 -> 5.1.2, `@typescript-eslint/eslint-plugin` and `/parser` 8.70.1 -> 8.74.0;
+`allowScripts` now names `electron@44.12.1` and the `electron@44.4.3` entry is gone. The lockfile
+was refreshed with `npm --prefix studio update` (as Phase 1 did for the site). Resolved:
+cross-spawn 7.0.6 -> 7.1.2, brace-expansion 1.1.22 / 2.1.8 / 5.1.2, fast-uri 3.1.9,
+follow-redirects 1.16.3, joi 18.3.2, source-map-js 1.3.0, undici 6.29.2 / 7.30.5 / 8.14.1.
+electron-builder stays at 26.15.3: 26.18.0's app-builder-lib carries the same `tar` ^7.5.7,
+`minimatch` ^10.2.5, `@electron/asar` 3.4.1 and `@electron/universal` 2.0.3, so it clears nothing.
+The Electron binary downloaded on Node 26 with no stub workaround (on first launch).
+
+- `node scripts/check-npm-audit.mjs`: exactly one blocking reading, zod `GHSA-mrhx-c7xc-m3w5`
+  (studio shipped, high); the cross-spawn critical is gone. Exit 1 until Phase 3, as planned.
+- `npm --prefix studio audit`: 13 (11 moderate, 2 high). Besides zod: the electron-builder chain
+  (fix offered only as the electron-builder 25.1.0 downgrade), and **tar 7.5.24 (high, full graph
+  only, 20 advisories), which has no reachable fix**. Every 7.x is inside the advisories' ranges
+  (the last fixed release is 8.0.2) and every app-builder-lib 26.x asks for `tar` ^7.5.7, so the
+  refresh moved it only 7.5.22 -> 7.5.24. npm labels it "fix available via `npm audit fix`", but
+  the dry run changes nothing: the same false label Phase 1 met on katex. It is the
+  electron-builder chain's shape and stays printed below the full graph's critical line. The
+  draft's list counted tar among the refresh's fixes; at the 2026-12-06 reading it never was.
+- `npx --prefix studio electron --version`: `v44.12.1`. `npm --prefix studio install-scripts ls`:
+  No packages with unreviewed install scripts.
+- typecheck, lint: exit 0. test: 49 files, 443 passed.
 
 ### Close triggers
 
