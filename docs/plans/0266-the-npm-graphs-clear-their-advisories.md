@@ -1,6 +1,6 @@
 # 0266 — The npm graphs clear their advisories
 
-> **Status:** approved
+> **Status:** in-progress
 > **Created:** 2026-12-06
 > **Owner skill(s):** dev, studio-builder, human
 > **Related ADRs:** [ADR-0244](../adrs/0244-the-npm-graphs-are-gated-like-the-cargo-graph-and-an-install-script-runs-by-name.md) (the gate and its lines, unchanged)
@@ -173,16 +173,42 @@ flowchart LR
 
 ## Implementation log
 
-**Lane:** _(not started)_
+**Lane:** plan-0266
 
 | phase | owner | state | commit |
 |---|---|---|---|
-| 1 — The site takes astro 7.4 and a fresh lockfile | dev | not started | |
+| 1 — The site takes astro 7.4 and a fresh lockfile | dev | done | 9d4eb865 |
 | 2 — The studio takes its in-range bumps and a fresh lockfile | studio-builder | not started | |
 | 3 — The studio moves to zod 4 | studio-builder | not started | |
 | 4 — The studio still edits a preset | human | not started | |
 
 ### Notes
+
+**Phase 1 (dev).** Only `astro` moved, 7.3.1 -> 7.4.14: its one peer, `@astrojs/markdown-remark`
+^7.3.0, fits the 7.3.0 pin, and starlight 0.42.0 (peer astro ^7.2.10) and rehype-mermaid 3.0.0
+(peer playwright 1) needed nothing. A bare `npm --prefix site install` kept the stale transitive
+locks (6 advisories left), so the lockfile was refreshed with `npm --prefix site update`, which
+re-resolves the whole tree inside the exact top-level pins. Resolved: vite 8.4.1, zod 4.6.7,
+devalue 6.0.4, dompurify 3.5.1, sharp 0.35.6, smol-toml 1.9.1, undici 8.14.1,
+postcss-selector-parser 7.2.1, source-map-js 1.3.0.
+
+- `npm --prefix site audit`: 13 advisories -> 3 low, all one advisory with **no reachable fix**:
+  **GHSA-238p-pmpm-9mq7**, katex < 0.18.2 (low), reported three times as katex, mermaid and
+  mermaid-isomorphic. katex 0.18.2 is published, but no published dependent reaches it:
+  mermaid-isomorphic 3.1.0 (latest, under rehype-mermaid 3.0.0, also latest) asks for katex ^0.16
+  and mermaid ^11, and mermaid moves to katex ^0.18 only at 12.x. npm prints "fix available via
+  `npm audit fix`" but the dry run changes nothing. It is the electron-builder chain's shape, so it
+  stays printed below the line; an `overrides` forcing mermaid 12 under mermaid-isomorphic would be
+  the workaround this plan does not take. katex was already 0.16.47 at the base, so the draft's
+  "katex through mermaid" was never fixable by a refresh.
+- `npm --prefix site ci && npm --prefix site run build`: ok, 262 pages. The two build WARNs
+  (no `i18n` collection, `docs -> 404` entry) are Starlight content notes, not new errors.
+  `site/dist/engine/how-it-works/index.html` carries 4 flowchart-v2 SVGs (2 diagrams x
+  light/dark, the img-svg strategy), no mermaid syntax error.
+- `node scripts/check-site-links.mjs`: exit 0 (no local dist/api/, as always off Pages).
+  `node scripts/check-site-routes.mjs`: exit 0, 260 routes.
+- Lane gate: `cargo fmt --all --check` ok, `cargo clippy --workspace --all-targets -D warnings` ok,
+  `cargo nextest run --workspace -P fast` 2011 passed, 111 skipped, 0 failed.
 
 ### Close triggers
 
