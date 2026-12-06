@@ -46,7 +46,7 @@ place. The plan file carries the real link.
 | [0246](0246-the-rig-session-measures-the-wave-modes-and-judges-the-fourth-gate.md) | The rig session measures the wave modes and judges the fourth gate | approved | human, dev | 0202's Phases 4-7. Not queued until the owner has the Windows rig; commit Phase 1's eight rows on main, then queue. |
 | [0243](0243-the-full-suite-gets-faster.md) | The full suite gets faster | approved | dev | Human-started, not conductor. Measures llvmpipe thread caps, batch size, priority; applies only what beats baseline 3 of 3. |
 | [0264](0264-voxel-neon-and-ice-become-their-own-worlds.md) | Voxel Neon and Ice become their own worlds | approved | human | Backlog 0297. Content only, all phases `human`: the owner starts `/preset-author` with the brief. Not for the conductor. |
-| [0265](0265-the-orchestrator-replaces-the-conductor.md) | The orchestrator replaces the conductor | draft | dev, human | ADR-0273. Human-started. Harness moves to the private LLM_Skills repo; conductor deleted only after Phase 5's shake-down. |
+| [0265](0265-the-orchestrator-replaces-the-conductor.md) | The orchestrator replaces the conductor | approved | dev, human | ADR-0273. Human-started. Harness moves to the private LLM_Skills repo; conductor deleted only after Phase 5's shake-down. |
 <!-- roster:end -->
 
 ~~**Added 2026-09-14 - [0170], [0171], [0172] and [0173] are approved, and they run as two

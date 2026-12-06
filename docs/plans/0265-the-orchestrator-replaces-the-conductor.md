@@ -1,6 +1,6 @@
 # 0265 — The orchestrator replaces the conductor
 
-> **Status:** draft
+> **Status:** approved (2026-12-06)
 > **Created:** 2026-12-06
 > **Owner skill(s):** dev, human
 > **Related ADRs:** [ADR-0273](../adrs/0273-an-orchestrator-session-runs-approved-plans-and-the-agent-harness-lives-outside-the-repository.md) (supersedes 0205, 0207, 0210; amends 0188, 0248), ADR-0182 (lanes under `.claude/worktrees/`, unchanged), ADR-0156 (the per-phase gate, unchanged), ADR-0249 (`Blocks merge: no`, unchanged)
