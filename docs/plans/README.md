@@ -47,7 +47,6 @@ place. The plan file carries the real link.
 | [0243](0243-the-full-suite-gets-faster.md) | The full suite gets faster | approved | dev | Human-started, not conductor. Measures llvmpipe thread caps, batch size, priority; applies only what beats baseline 3 of 3. |
 | [0264](0264-voxel-neon-and-ice-become-their-own-worlds.md) | Voxel Neon and Ice become their own worlds | approved | human | Backlog 0297. Content only, all phases `human`: the owner starts `/preset-author` with the brief. Not for the conductor. |
 | [0265](0265-the-orchestrator-replaces-the-conductor.md) | The orchestrator replaces the conductor | approved | dev, human | ADR-0273. Human-started. Harness moves to the private LLM_Skills repo; conductor deleted only after Phase 5's shake-down. |
-| [0266](0266-the-npm-graphs-clear-their-advisories.md) | The npm graphs clear their advisories | approved | dev, studio-builder, human | Chore. The ADR-0244 audit gate is red on zod (no 3.x fix, so a zod 4 migration) and cross-spawn. Takes every fixable bump; the electron-builder chain has no upstream fix and stays. |
 <!-- roster:end -->
 
 ~~**Added 2026-09-14 - [0170], [0171], [0172] and [0173] are approved, and they run as two
@@ -1041,6 +1040,7 @@ archive first. The list keeps the 15 newest bullets; every older one moved verba
 [Closed earlier (index bullets)](README-archive.md#closed-earlier-index-bullets).
 
 <!-- roster:begin cap=320 -->
+- [0266 - The npm graphs clear their advisories](done/0266-the-npm-graphs-clear-their-advisories.md) - closed 2026-12-06. Review: **no blockers, no majors, two minors (one accepted, one filed 0298), one nit (open).** Version: **0.178.1**. [Write-up](README-archive.md).
 - [0263 - Solid voxels light each other](done/0263-solid-voxels-light-each-other.md) - closed 2026-10-11, Phase 3 owed. Review: **no blockers, no majors, one minor (fixed), one nit (fixed).** Version: **0.178.0**. Closed 0295. [Write-up](README-archive.md).
 - [0261 - The report sees a world empty out](done/0261-the-report-sees-a-world-empty-out.md) - closed 2026-10-11, Phase 3 owed. Review: **no blockers, no majors, three minors (two fixed), one nit.** Version: **0.177.0**. Closed 0294. [Write-up](README-archive.md).
 - [0262 - bloom_amount declares the range it reads](done/0262-bloom-amount-declares-the-range-it-reads.md) - closed 2026-10-11. Review: **no blockers, no majors, two minors (one fixed), one nit (fixed).** Version: **0.176.1**. Closed 0296. [Write-up](README-archive.md).
@@ -1055,7 +1055,6 @@ archive first. The list keeps the 15 newest bullets; every older one moved verba
 - [0253 - The labyrinth shows its longest path](done/0253-the-labyrinth-shows-its-longest-path.md) - closed 2026-10-07, Phase 4 owed. Review: **no blockers, no majors, two minors (fixed), two nits (one fixed).** Version: **0.169.0**. ADR-0266 accepted, Outcome. Closed 0274. [Write-up](README-archive.md).
 - [0251 - The seam, the thumbnail GPU and the timeline are tied off](done/0251-the-seam-the-thumbnail-gpu-and-the-timeline-are-tied-off.md) - closed 2026-10-07, Phase 4 owed. Review: **no blockers, no majors, two minors (fixed), one nit.** Version: **0.168.1**. Closed 0261, 0285, 0286. [Write-up](README-archive.md).
 - [0250 - The close findings and five small asks are paid](done/0250-the-close-findings-and-five-small-asks-are-paid.md) - closed 2026-10-07. Review: **no blockers, no majors, two minors (filed 0285, 0286), three nits (two fixed).** Version: **0.168.0**. Closed 0260, 0275, 0282-0284. [Write-up](README-archive.md).
-- [0218 - The reference machine becomes Arch](done/0218-the-reference-machine-becomes-arch.md) - closed 2026-10-06, Phase 6 owed. Review: **two rounds; 1 major (fixed), 4 minors (three fixed), 1 nit (fixed).** Version: none. ADR-0243 accepted, Outcome. Filed 0284. [Write-up](README-archive.md).
 
 <!-- roster:end -->
 

@@ -1,9 +1,9 @@
 # 0266 — The npm graphs clear their advisories
 
-> **Status:** in-progress
+> **Status:** done (2026-12-06). Phases 1-4 in 9d4eb865, 2ea194b9, 54eb9430, 5f1ef94e. Mode 4: no blockers, no majors, two minors (one accepted, one filed as backlog 0298), one nit (open). The close re-ran the whole gate on the lane tip, the studio gates and both audits. Version 0.178.1.
 > **Created:** 2026-12-06
 > **Owner skill(s):** dev, studio-builder
-> **Related ADRs:** [ADR-0244](../adrs/0244-the-npm-graphs-are-gated-like-the-cargo-graph-and-an-install-script-runs-by-name.md) (the gate and its lines, unchanged)
+> **Related ADRs:** [ADR-0244](../../adrs/0244-the-npm-graphs-are-gated-like-the-cargo-graph-and-an-install-script-runs-by-name.md) (the gate and its lines, unchanged)
 
 ## TL;DR
 
@@ -331,8 +331,61 @@ Gates: typecheck, lint exit 0; test 50 files, 448 passed.
 - **Full suite:** at 5f1ef94e: `cargo fmt --all --check` 0, clippy `-D warnings` 0, `nextest -P fast` 2011 passed, 111 skipped; `lane-check.sh 12 16G golden,attractor,reaction_diffusion,background_composite,ink,reactivity,animation,sanity,distinctness full` exit 0, 117 passed, 3 skipped (on lavapipe). Studio: typecheck, lint 0; test 50 files, 448 passed
 - **Outstanding `human` phases:** none
 
+## Close review
+
+Round 1, 2026-12-06, a fresh `architect` agent in the lane, on `26f06123` (main at `85c5b3ac`, the
+lane's base, so the merge of main was a no-op). **No blockers, no majors, two minors, one nit.**
+
+**Verified at the close, not taken from the log:** `cargo fmt --all --check` 0, clippy `--workspace --all-targets -D warnings` 0, `RUSTDOCFLAGS=-D warnings cargo doc --workspace --no-deps` 0, `cargo nextest run --workspace -P fast` exit 0, and `lane-check.sh 12 16G` over the nine GPU suites exit 0, 117 passed, 3 skipped, on lavapipe. Studio: typecheck and lint exit 0,
+test 50 files, 448 passed; `npx electron --version` v44.12.1; `install-scripts ls` clean.
+`node scripts/check-npm-audit.mjs` exit 0 (studio shipped 0 readings; studio full: the
+electron-builder chain and tar; site full: katex). `check-site-routes.mjs` exit 0, 260 routes.
+The two `expression/` captures were read: the refusal row for `phosphor_copy.toml`, and the copy
+back on screen with a live preview. `npm view` confirms both no-fix claims: app-builder-lib 26.18.0
+(latest) asks `tar` ^7.5.7 while every fixed tar is 8.x, and mermaid-isomorphic 3.1.0 (latest,
+under rehype-mermaid 3.0.0, latest) asks `katex` ^0.16.
+
+**Judgements.**
+
+1. **Phase 1's "audit reports 0" (minor, accepted).** Literally unmet: one low advisory,
+   GHSA-238p-pmpm-9mq7 (katex < 0.18.2), stays. The done-when's escape clause says "no fix in any
+   published version", and katex 0.18.2 is published, so the letter does not cover it either. The
+   clause's intent does: it names the case where no `npm` resolution of the pinned graph reaches a
+   fix, which is this case, and the plan's only other route (an `overrides` forcing mermaid 12
+   under mermaid-isomorphic) is exactly the workaround "What this plan does NOT do" refuses for the
+   electron-builder chain. The log names the GHSA, as the clause asks. Nothing is owed: the gate
+   prints it below the site's critical line at every run, which is the watch.
+2. **tar 7.5.24 below the line: consistent.** It sits only in the studio's full graph, under
+   electron-builder's app-builder-lib, where ADR-0244's line is critical, and the shipped graph
+   reads 0. It is the electron-builder chain the plan's NOT-do section leaves for upstream; that
+   the draft's Context listed tar among the refresh's fixes was a misreading, which Phase 2's log
+   corrected.
+3. **Phase 4's restore by direct file write: acceptable.** The amended done-when asks the walk to
+   restore the expression and see the preset back with no new error; it does not name the editor.
+   The break goes through the editor (typed, saved with Ctrl+S), which is the path Electron 44.12
+   and zod 4 could have changed. The restore cannot: once the player refuses the copy, the file tab
+   follows the player off it. The write is atomic (temp then rename), as the studio's own writer is.
+4. **The renderer chunk: a growth, not a new warning (nit, open).** Measured at the close from
+   `git archive main studio` with `npm ci --ignore-scripts`: main's chunk is 590.76 kB (gzip
+   184.76 kB), the lane's 623.56 kB (gzip 196.74 kB), so zod 4 adds 32.8 kB (+5.5 %). Main was
+   already past vite's 500 kB advisory, and the studio is a desktop app loading from disk. If it
+   matters later, `zod/mini` or a split chunk is the lever; not filed.
+
+**Minor 2 (filed as backlog 0298).** Phase 4 found that the studio never retires a reported
+problem (`usePlayerEvents` prepends and caps at 32, and removes nothing). It predates this plan
+and needs a retirement rule, possibly a protocol event, so it is an architect question, not a fix
+pass. The Followups bullet below is that entry.
+
+**Lenses 2-5.** No Rust, C++, C ABI or protocol change; `docs/specs/0003` is untouched and the
+zod 4 read of `shared/protocol.ts` changes no accepted message (`.strict()` still refuses an
+unknown key; `.int()` now means a safe integer, which every wire count is). The three new tests
+hold the prefix and the path and leave the zod tail free, as Phase 3 asked. Operator docs:
+`docs/developing.md` gained `xorg-server-xvfb` in the amendment; nothing else a user sees moved.
+Translation advisory: `docs/how-it-works.ru.md` and `docs/running.ru.md`, neither moved by this
+plan. Upstream CI: red on `npm-audit` only (run 47626903933 on `eb506fa`), which this plan repairs.
+
 ## Followups (after this lands)
 
 - **The studio never retires a reported problem.** `usePlayerEvents` keeps up to 32 problems and a
   clean reload of the same preset removes none, so a fixed preset still shows its old error. Found
-  by Phase 4 (2026-12-06); a candidate studio plan for the architect.
+  by Phase 4 (2026-12-06); a candidate studio plan for the architect. Filed as backlog 0298 at the close.

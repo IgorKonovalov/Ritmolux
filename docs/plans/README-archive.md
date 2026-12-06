@@ -19,6 +19,7 @@ hand-edited.
 <!-- toc:begin depth=3 -->
 - [Closed earlier (index bullets)](#closed-earlier-index-bullets)
 - [Recently closed (full entries)](#recently-closed-full-entries)
+  - [0266 - The npm graphs clear their advisories](#0266---the-npm-graphs-clear-their-advisories)
   - [0263 - Solid voxels light each other](#0263---solid-voxels-light-each-other)
   - [0261 - The report sees a world empty out](#0261---the-report-sees-a-world-empty-out)
   - [0262 - bloom_amount declares the range it reads](#0262---bloom_amount-declares-the-range-it-reads)
@@ -306,6 +307,7 @@ hand-edited.
 
 ## Closed earlier (index bullets)
 
+- [0218 - The reference machine becomes Arch](done/0218-the-reference-machine-becomes-arch.md) - closed 2026-10-06, Phase 6 owed. Review: **two rounds; 1 major (fixed), 4 minors (three fixed), 1 nit (fixed).** Version: none. ADR-0243 accepted, Outcome. Filed 0284. [Write-up](README-archive.md).
 - [0239 - The swarm moves into a real camera](done/0239-the-swarm-moves-into-a-real-camera.md) - closed 2026-10-06, Phases 7-8 owed. Review: **no blockers, no majors, four minors (three fixed), one nit.** Version: **0.167.0**. ADR-0259 accepted, Outcome. [Write-up](README-archive.md).
 - [0249 - A dispatched CI job blesses the named WARP baselines](done/0249-a-dispatched-ci-job-blesses-the-named-warp-baselines.md) - closed 2026-10-06, Phase 3 owed. Review: **no blockers, no majors, two minors (one fixed), one nit (fixed).** Version: none. ADR-0264 accepted. [Write-up](README-archive.md).
 - [0240 - The attractor projects through the shared camera](done/0240-the-attractor-projects-through-the-shared-camera.md) - closed 2026-10-06, Phases 6-8 owed. Review: **no blockers, no majors, five minors (four fixed).** Version: **0.166.0**. ADR-0260 accepted, Outcome. [Write-up](README-archive.md).
@@ -530,6 +532,29 @@ hand-edited.
 - [0001 — Core + standalone MVP, then foobar parity](done/0001-core-and-standalone-mvp.md) — closed 2026-07-21. Review: no blockers; C ABI recorded in ADR-0003
 
 ## Recently closed (full entries)
+
+### [0266 - The npm graphs clear their advisories](done/0266-the-npm-graphs-clear-their-advisories.md)
+
+- closed 2026-12-06 by an orchestrated close in the lane `plan-0266`, round 1. Phase 1 landed in
+`9d4eb865` (dev), Phase 2 in `2ea194b9`, Phase 3 in `54eb9430`, Phase 4 in `5f1ef94e` (all
+studio-builder); three orchestrator amendments (`fc4a1534`, `5801b6ec`, `ed2ddea0`) moved Phase 4
+from `human` to an unattended `xvfb-run` walk. Round 1: **no blockers, no majors, two minors, one
+nit**. Version **0.178.1** (patch: dependency fixes only). The full review is the plan's own
+`## Close review`.
+- **What landed.** `site/` on astro 7.4.14 with a refreshed lockfile; `studio/` on electron 44.12.1,
+  vite 8.4.1, vitest 5.1.2, typescript-eslint 8.74.0 and zod 4.6.7 (no source change needed), with
+  three prefix-and-path tests for the boundary refusals and an expression break-and-repair step in
+  `ui-shots`. `node scripts/check-npm-audit.mjs` exits 0 again.
+- **Falsified.** The draft counted katex (site) and tar (studio full graph) among the refresh's
+  fixes; neither has a reachable fix. katex GHSA-238p-pmpm-9mq7 (low) waits on mermaid-isomorphic
+  leaving katex ^0.16; tar 7.5.24 (high, full graph only) waits on app-builder-lib leaving tar ^7.
+  Both stay printed below the gate's lines, as ADR-0244 places them.
+- **Cost.** The renderer chunk grew 590.76 kB to 623.56 kB (gzip 184.76 to 196.74 kB), measured
+  against main's build at the close; main was already past vite's 500 kB advisory.
+- **Filed.** Backlog 0298: the studio never retires a reported problem (found by Phase 4).
+- **Close readings.** Upstream CI red on `npm-audit` only (run 47626903933 on `eb506fa`), which
+  this plan is the repair for. Translation advisory: two rows, neither moved by this plan:
+  `docs/how-it-works.ru.md` and `docs/running.ru.md`. `presets/` untouched: no curation verdict owed.
 
 ### [0263 - Solid voxels light each other](done/0263-solid-voxels-light-each-other.md)
 

@@ -43,6 +43,7 @@ snapshots, and the surface moves (same rule the lanes apply to their own referen
 - [0290 — the voxel scene fell to about 5 fps live on `Rich`, where headless `shot` reads 8 ms a frame](#0290--the-voxel-scene-fell-to-about-5-fps-live-on-rich-where-headless-shot-reads-8-ms-a-frame)
 - [0292 — the Windows CI arm flaked once on the lost-preset-ask resend test](#0292--the-windows-ci-arm-flaked-once-on-the-lost-preset-ask-resend-test)
 - [0293 — the studio tests' own `rlx-*` fixture directories stay in `/tmp` after every run](#0293--the-studio-tests-own-rlx--fixture-directories-stay-in-tmp-after-every-run)
+- [0298 — the studio never retires a reported problem, so a repaired preset keeps showing its old error](#0298--the-studio-never-retires-a-reported-problem-so-a-repaired-preset-keeps-showing-its-old-error)
 <!-- toc:end -->
 
 ## Every live entry carries a probe, and something re-runs it
@@ -1528,3 +1529,22 @@ every test takes its directory from.
 - **Verified 2026-10-11** — a fixture made in the system temp directory:
   `present: mkdtempSync\(join\(tmpdir\(\), 'rlx-render-'\)\) in: studio/electron/render/pipeline.test.ts`
 - **Verified 2026-10-11** — `present: mkdtempSync\(join\(tmpdir\(\), 'rlx-studio-'\)\) in: studio/electron/settings.test.ts`
+
+## 0298 — the studio never retires a reported problem, so a repaired preset keeps showing its old error
+
+The studio's problem list only grows. `usePlayerEvents` prepends every `preset_error` and
+`preset_warning` and keeps the newest 32, and nothing removes one: a clean reload of the same file,
+a `preset_ack` for it, or the player listing it again in the roster all leave its old error standing.
+Plan 0266 Phase 4 met it on a live studio. Its walk broke a fork's expression, saw the error, wrote
+the repair, and had to define "repaired" as "no newer problem naming the file", because the old row
+never leaves. An operator reads the same list and has no way to tell a fixed preset from a broken
+one. The fix is a retirement rule: which event proves a file is clean again. The player already
+emits one candidate, the roster that lists the file again. Whether that is enough, or the protocol
+needs a "loaded clean" event, is the decision, and a protocol widening is ADR-worthy (ADR-0176).
+
+- **Raised:** 2026-12-06 by `studio-builder` (Plan 0266 Phase 4), filed by `architect` at the
+  close. **Owner if taken:** `architect` (the retirement rule), then `studio-builder`.
+- **Verified 2026-12-06** — the list is prepend-and-cap, with no removal:
+  `present: \]\.slice\(0, 32\), in: studio/renderer/hooks/usePlayerEvents.ts`
+- **Verified 2026-12-06** — nothing filters a problem out by file:
+  `absent: problems\.filter in: studio/renderer/hooks/usePlayerEvents.ts`
