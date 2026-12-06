@@ -305,8 +305,8 @@ flowchart LR
 
 | phase | owner | state | commit |
 |---|---|---|---|
-| 1 — The non-negotiables become a public document | dev | done | committed with this row |
-| 2 — The harness moves to LLM_Skills | dev | not started | |
+| 1 — The non-negotiables become a public document | dev | done | 26ce6229 |
+| 2 — The harness moves to LLM_Skills | dev | done | committed with this row; LLM_Skills c29cda5, c152a5b |
 | 3 — The machine is guarded: lane scripts and hooks | dev | not started | |
 | 4 — The orchestrate skill, and the lanes lose the conductor | dev | not started | |
 | 5 — Shake-down | human | not started | |
@@ -321,6 +321,13 @@ flowchart LR
   into the root `README.md`'s "Repository layout" instead. `docs/principles.md` is not added to
   `check-reader-prose.mjs`'s list or to the site, so the gate does not read it; its citations are
   links anyway.
+- Phase 2: `tools/conductor/test/hooks.test.mjs` held cases for the push hook only; the attribution
+  and broad-add hooks had none. The moved `hooks.test.mjs` keeps the push cases and adds a deny and
+  a near-miss set for each of the other two. The two conductor hooks' cases that stay now skip in a
+  checkout with no `.claude/hooks` link (CI), rather than fail.
+- Phase 2: also touched, outside the file list: `scripts/gates.manifest.mjs` (the removed gate's two
+  roster entries, or `check-gate-carriers` goes red) and `docs/developing.md` (its two rows in the
+  pre-push table).
 - Phase 1: `docs/principles.md` adds one bullet not in `CLAUDE.md`'s list, "Write counts out of
   prose", because `check-system-counts.mjs` and the pre-push hook cite the written rules for it.
 

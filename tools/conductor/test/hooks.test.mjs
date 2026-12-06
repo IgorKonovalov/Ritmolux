@@ -2,20 +2,24 @@
 // way the harness does — a child process fed the tool-call JSON on stdin — and reads its decision.
 // A hook that stopped denying shows up as a named case going red, and so does one that started
 // denying a near miss.
+//
+// The hooks live in the private harness repository, reached through the `.claude/hooks` link. A
+// checkout without the link (CI, an unwired worktree) skips every case here rather than failing.
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { test } from "node:test";
+import { test as nodeTest } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { tmp } from "./helpers.mjs";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const PUSH_HOOK = join(REPO, ".claude", "hooks", "block-push-and-history-rewrite.js");
 const SUITE_HOOK = join(REPO, ".claude", "hooks", "conductor-suite-lock.js");
 const BACKGROUND_HOOK = join(REPO, ".claude", "hooks", "conductor-no-background.js");
+const WIRED = existsSync(SUITE_HOOK) && existsSync(BACKGROUND_HOOK);
+const test = (name, fn) => nodeTest(name, { skip: !WIRED && "no .claude/hooks link in this checkout" }, fn);
 
 /** Runs a hook the way the harness does — a child process fed the tool-call JSON on stdin. */
 function decideCall(hook, call, env = {}) {
@@ -33,59 +37,6 @@ function decideCall(hook, call, env = {}) {
 
 function decision(hook, command, env = {}) {
   return decideCall(hook, { tool_name: "Bash", tool_input: { command } }, env);
-}
-
-const PUSH_DENIED = [
-  "git push",
-  "git push origin main --follow-tags",
-  "cargo fmt --all --check && git push",
-  'git -C "C:/Users/Some One/WORK/Ritmolux" push origin v0.1.0',
-  "git.exe push",
-  "& git push",
-  'bash -c "git push origin main"',
-  "powershell -NoProfile -Command 'git push'",
-  "git reset --hard",
-  "git reset --hard HEAD~1",
-  "git rebase main",
-  "git rebase -i HEAD~3",
-  "git commit --amend --no-edit",
-  'git commit --amend -m "fix"',
-  "git filter-branch --tree-filter 'rm x' HEAD",
-  "git status\ngit push",
-];
-
-const PUSH_ALLOWED = [
-  "git log --oneline origin/main",
-  "git stash push -m wip",
-  "git reset --soft HEAD~1",
-  "git reset HEAD core/src/lib.rs",
-  'git commit -m "docs: the owner runs git push; nobody runs git rebase"',
-  "git commit -m @'\ndocs(plans): note\n\ngit push is the owner's\ngit commit --amend is never used\n'@",
-  "git commit -F msg.txt <<'EOF'\ngit push\nEOF",
-  'git log --grep "rebase" --oneline',
-  "echo git push",
-  "git worktree remove ../rlx-plan-0175",
-  "git fetch origin && git status 2>&1",
-  "git tag -a -f v0.1.0 -m 'chore: Release v0.1.0'",
-];
-
-/** A push asks the owner in a human-started session; everything else in the list is denied. */
-const isPush = (command) => /push/.test(command);
-
-for (const command of PUSH_DENIED) {
-  const expected = isPush(command) ? "ask" : "deny";
-  test(`push hook answers ${expected}: ${JSON.stringify(command)}`, () => {
-    assert.equal(decision(PUSH_HOOK, command), expected);
-  });
-  test(`push hook denies under the conductor: ${JSON.stringify(command)}`, () => {
-    assert.equal(decision(PUSH_HOOK, command, { RLX_CONDUCTOR: "1" }), "deny");
-  });
-}
-
-for (const command of PUSH_ALLOWED) {
-  test(`push hook allows the near miss: ${JSON.stringify(command)}`, () => {
-    assert.equal(decision(PUSH_HOOK, command), "allow");
-  });
 }
 
 const CONDUCTOR = { RLX_CONDUCTOR: "1" };

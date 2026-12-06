@@ -9,7 +9,7 @@
 The `dev → architect` close handoff is one of three seams this project keeps manual on purpose,
 because the value is the fresh-context boundary. Today it works like this: `dev` finishes the last
 phase, fills in the template at
-[`close-ceremony-prompt.md`](../../.claude/skills/dev/references/close-ceremony-prompt.md) and
+`close-ceremony-prompt.md` and
 prints it into the chat; the user carries that text by hand into a fresh `/architect` session,
 which runs the Mode 4 review and the close-ceremony bookkeeping.
 

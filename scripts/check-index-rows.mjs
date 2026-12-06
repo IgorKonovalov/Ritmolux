@@ -135,7 +135,7 @@ function inSeededTree(abs, root) {
  * we own from a gitignored file sitting in the working tree, which is present
  * locally and absent from CI's fresh clone. The extra one is a SECOND CHECKOUT
  * under the root — a plan lane at `.claude/worktrees/<name>/` (ADR-0182). Such a
- * tree is untracked by definition, so the tracked set excludes it for free,
+ * tree is ignored and untracked, so the tracked set excludes it for free,
  * where the walk read its seeded RED fixture and convicted a clean main
  * checkout at `.githooks/pre-push`, with CI green.
  *

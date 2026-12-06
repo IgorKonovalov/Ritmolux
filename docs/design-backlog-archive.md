@@ -13387,7 +13387,7 @@ system"*. All four were repaired by hand, at two different closes, by someone wh
 reports a count it no longer knows: *"only {seen} shared-name declarations found across twelve
 systems"*.
 
-[CLAUDE.md](../CLAUDE.md) already states the rule — *"Prefer count-free phrasing ('the whole
+`CLAUDE.md` already states the rule — *"Prefer count-free phrasing ('the whole
 embedded set') over hard numbers that re-drift"* — and the rule has no carrier. Nothing greps for a
 number-word beside the word `system`, so every instance is found by eye, one close late, by whoever
 is closing the plan that falsified it. The generated parameter reference is the shape that works:
