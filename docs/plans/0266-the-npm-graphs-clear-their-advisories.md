@@ -203,7 +203,7 @@ flowchart LR
 | 1 — The site takes astro 7.4 and a fresh lockfile | dev | done | 9d4eb865 |
 | 2 — The studio takes its in-range bumps and a fresh lockfile | studio-builder | done | 2ea194b9 |
 | 3 — The studio moves to zod 4 | studio-builder | done | 54eb9430 |
-| 4 — The studio still edits a preset | studio-builder | blocked (question to owner) | |
+| 4 — The studio still edits a preset | studio-builder | done | (this commit) |
 
 ### Notes
 
@@ -284,24 +284,42 @@ path empty, naming the key); `z.number()` now refuses Infinity, which JSON canno
   623.56 kB (gzip 196.74 kB) and vite prints its over-500-kB advisory; the size against zod 3
   was not measured.
 
-**Phase 4 (studio-builder), stopped on a question.** Nothing committed. Read off two runs of
-`env -u WAYLAND_DISPLAY xvfb-run -a npm --prefix studio run ui-shots` under the GPU lock, against
-`target/debug/ritmolux` from this tree (logs `live/p4-uishots-*.log`, the uncommitted prototype
-`live/p4-ui-shots-prototype.patch`):
+**Phase 4 (studio-builder).** First read (before the second amendment, ed2ddea0): the command
+as first written exited 1 before any window existed, because the session exports
+`OZONE_PLATFORM=wayland` and Electron went to Wayland with `WAYLAND_DISPLAY` unset; and a prototype
+showed the player drops a fork whose on-screen expression stops parsing and the studio never removes
+a reported problem. The owner chose the amended step.
 
-- As written, the command exits 1 on this box before a window exists: the session exports
-  `OZONE_PLATFORM=wayland`, so Electron goes to Wayland with `WAYLAND_DISPLAY` unset and exits
-  ("Failed to connect to Wayland display"). The fix is in the walk itself: pass
-  `--ozone-platform=x11` whenever `DISPLAY` is set, not only beside `WAYLAND_DISPLAY`. With it, the
-  existing 16 states pass off-screen on Electron 44.12.1 + zod 4.
-- The expression step as specified does not reach its second state, for reasons in the studio,
-  not the walk: (1) the fixture is a preset the studio did not create, so the first edit holds a
-  fork (ADR-0189); the walk can fork first. (2) Once the fork on screen carries an expression that
-  cannot parse, the player drops it and moves to another preset, so the file editor follows it
-  away and no marker is drawn on the broken binding; the error reaches only the banner and the
-  problems list. (3) The studio never clears a reported problem: `usePlayerEvents` keeps a bounded
-  history (32), and a clean reload removes nothing, so "wait for the error to clear" cannot be
-  observed in the studio without a studio change outside this phase's file.
+What landed in `studio/scripts/ui-shots.mjs`:
+- `--ozone-platform=x11` whenever `DISPLAY` is set on Linux, not only beside `WAYLAND_DISPLAY`.
+- The fork-prompt state's slider gesture is now `holdFork`, shared with the new step.
+- The `expression` step, run once after both sizes, at the default size, into
+  `expression/`: hold a fork and save it as `Phosphor copy`, wait for it on screen and in the file
+  tab, type the document with `phase = "mod(time * 0.035 +, 1)"` into the editor and save it with
+  Ctrl+S (real key events and `insertText`), then open the problems modal until an `error` row names
+  `phosphor_copy.toml` and capture it. The repair is written to the file directly, atomically, since
+  the player has moved off the refused copy and the file tab with it; the walk then waits for
+  `Phosphor copy` back in the library, selects it, waits for it in the header, lets the watcher poll
+  again (3 s), and fails if a newer problem names the file or the count of rows naming it grew.
+
+The run: `env -u WAYLAND_DISPLAY xvfb-run -a npm --prefix studio run ui-shots` under the GPU lock,
+against `target/debug/ritmolux`, exit 0, all 16 states plus the two expression captures, nothing on
+the owner's desktop (the X display was xvfb's). Output directory: `studio/target/ui-audit/`
+(log `live/p4-uishots.log`). The player's refusal, as the walk printed it: `parameter 'phase' has an
+invalid expression: unexpected token ','`.
+
+PNGs read:
+- `1280x800/editor-parameters.png`: Phosphor in the header, a live Lissajous preview
+  (stream 640x360 @ 30 rgba8, 30.6 fps), `curve_phosphor.toml` open.
+- `1280x800/fork-prompt.png`: `d` moved 4.000 -> 12.000, a different figure in the preview, the
+  "save a copy as Phosphor copy" prompt up.
+- `expression/expression-error.png`: the problems modal (7 problems) with the ERROR row for
+  `phosphor_copy.toml`, parameter 'phase' invalid expression; the header reads Unknown Param, where
+  the player went when it refused the copy.
+- `expression/expression-restored.png`: `Phosphor copy` back in the header with a live preview;
+  the banner's newest problem is the fixture's `zz_unknown_param.toml` warning, not the copy.
+
+Gates: typecheck, lint exit 0; test 50 files, 448 passed.
 
 ### Close triggers
 

@@ -15,7 +15,15 @@
 //
 //   npm run ui-shots [-- --player <path>] [--out <dir>] [--mode windowed|windowless]
 import { execFileSync, spawn } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -129,15 +137,18 @@ async function orchestrate() {
   console.log(`[ui-shots] writing ${out}`)
   // Under Wayland a surface the compositor is not showing - another workspace,
   // a covered window - gets no frame callbacks, so the page stops painting and
-  // `capturePage` keeps returning its last frame. Through XWayland Chromium
-  // paints on its own clock, which is what an unattended walk needs.
+  // `capturePage` keeps returning its last frame. Through X (XWayland, or the
+  // virtual display `xvfb-run` opens) Chromium paints on its own clock, which is
+  // what an unattended walk needs. Asked for by switch whenever an X display is
+  // there, not only beside a Wayland one: a session that exports
+  // `OZONE_PLATFORM=wayland` sends Chromium to Wayland even with
+  // `WAYLAND_DISPLAY` unset, and it exits there before opening a window.
   const x11 =
-    process.platform === 'linux' &&
-    process.env.WAYLAND_DISPLAY !== undefined &&
-    process.env.DISPLAY !== undefined
+    process.platform === 'linux' && process.env.DISPLAY !== undefined
       ? ['--ozone-platform=x11']
       : []
-  const child = spawn(electron, [...x11, HERE, '--out', out, '--user-data', userData], {
+  const args = [...x11, HERE, '--out', out, '--user-data', userData, '--presets', presets]
+  const child = spawn(electron, args, {
     cwd: STUDIO,
     stdio: 'inherit',
     env: {
@@ -174,7 +185,8 @@ async function capture() {
   const argv = process.argv
   const out = argValue(argv, '--out')
   const userData = argValue(argv, '--user-data')
-  if (out === undefined || userData === undefined) {
+  const presets = argValue(argv, '--presets')
+  if (out === undefined || userData === undefined || presets === undefined) {
     console.error('[ui-shots] run through `npm run ui-shots`, not under Electron directly')
     process.exit(2)
   }
@@ -210,6 +222,7 @@ async function capture() {
   let failed = false
   try {
     await walk(window, out)
+    await expression(window, out, presets)
   } catch (error) {
     failed = true
     console.error(`[ui-shots] ${error instanceof Error ? error.message : String(error)}`)
@@ -275,6 +288,40 @@ async function click(window, selector, text) {
 const tab = (name) => (window) => click(window, 'button[role=tab]', name)
 
 /**
+ * The first gesture against a preset the studio did not create holds a fork
+ * (ADR-0189): move the first live slider to its other end and release, and wait
+ * for the prompt that asks the copy's name.
+ */
+async function holdFork(window) {
+  await tab('parameters')(window)
+  const moved = await page(
+    window,
+    `const input = document.querySelector('input[type=range]:not([disabled])')
+     if (input === null) return false
+     const next = Number(input.value) === Number(input.max) ? input.min : input.max
+     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, next)
+     input.dispatchEvent(new Event('input', { bubbles: true }))
+     return true`,
+  )
+  if (!moved) throw new Error('no live slider on the parameters tab')
+  await sleep(200)
+  // The release is its own event, after React has re-rendered with the moved
+  // value, because the commit reads the value from that render.
+  await page(
+    window,
+    `document.querySelector('input[type=range]:not([disabled])')
+       .dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }))
+     return true`,
+  )
+  await until(
+    window,
+    'the fork prompt',
+    `return document.querySelector('input[aria-label="save a copy as"]') !== null`,
+    5000,
+  )
+}
+
+/**
  * The states, each a way in from the resting Editor-on-parameters window and
  * a way back to it. Order matters only in that every `leave` restores that
  * resting state.
@@ -309,37 +356,13 @@ const STATES = [
     // The first gesture against a preset the studio did not create holds a
     // fork (ADR-0189): move the first live slider to its other end and release.
     name: 'fork-prompt',
-    enter: async (window) => {
-      await tab('parameters')(window)
-      const moved = await page(
-        window,
-        `const input = document.querySelector('input[type=range]:not([disabled])')
-         if (input === null) return false
-         const next = Number(input.value) === Number(input.max) ? input.min : input.max
-         Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, next)
-         input.dispatchEvent(new Event('input', { bubbles: true }))
-         return true`,
-      )
-      if (!moved) throw new Error('no live slider on the parameters tab')
-      await sleep(200)
-      // The release is its own event, after React has re-rendered with the
-      // moved value, because the commit reads the value from that render.
-      await page(
-        window,
-        `document.querySelector('input[type=range]:not([disabled])')
-           .dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }))
-         return true`,
-      )
-      await until(
-        window,
-        'the fork prompt',
-        `return document.querySelector('input[aria-label="save a copy as"]') !== null`,
-        5000,
-      )
-    },
+    enter: holdFork,
     leave: (window) => click(window, 'form button', 'cancel'),
   },
 ]
+
+/** The size `createWindow` opened at, read before the walk pins any other. */
+let defaultSize
 
 async function walk(window, out) {
   // Resting state: the fixture preset is on screen, its file is open in the
@@ -362,6 +385,7 @@ async function walk(window, out) {
   await sleep(2000)
 
   const [defaultWidth, defaultHeight] = window.getSize()
+  defaultSize = { width: defaultWidth, height: defaultHeight }
   for (const size of SIZES) {
     const target = size ?? { width: defaultWidth, height: defaultHeight }
     if (size !== null) {
@@ -391,4 +415,162 @@ async function walk(window, out) {
       await sleep(200)
     }
   }
+}
+
+// ---------------------------------------------------------------------------
+// The expression step: a binding that stops parsing, and its repair.
+
+/** The binding the step breaks: a `time` sweep, so the repair is visible as motion. */
+const EXPRESSION_PARAM = 'phase'
+/** An operator with no right operand: the player's expression parser refuses it. */
+const BROKEN_EXPRESSION = 'mod(time * 0.035 +, 1)'
+/** The fork prompt's own suggestion for the fixture, kept as it is offered. */
+const FORK_NAME = `${FIXTURE_NAME} copy`
+/** What `fileNameFor` makes of `FORK_NAME`. */
+const FORK_FILE = 'phosphor_copy.toml'
+
+/** One key, pressed and released, as the keyboard would send it. */
+async function press(window, keyCode, modifiers = []) {
+  for (const type of ['keyDown', 'char', 'keyUp'])
+    window.webContents.sendInputEvent({ type, keyCode, modifiers })
+  await sleep(50)
+}
+
+/** Replace the file tab's whole document by typing, then save it with Ctrl+S. */
+async function typeAndSave(window, text) {
+  const focused = await page(
+    window,
+    `const el = document.querySelector('.cm-content')
+     if (el === null) return false
+     el.focus()
+     return true`,
+  )
+  if (!focused) throw new Error('no preset file editor on the file tab')
+  await press(window, 'A', ['control'])
+  await window.webContents.insertText(text)
+  await sleep(200)
+  await press(window, 'S', ['control'])
+}
+
+/** The problems modal's rows, newest first, each as `kind file message`. */
+async function problemRows(window) {
+  const opened = await page(
+    window,
+    `const el = [...document.querySelectorAll('button')]
+       .find((node) => /^\\d+ problems$/.test(node.textContent.trim()))
+     if (el === undefined) return false
+     el.click()
+     return true`,
+  )
+  if (!opened) throw new Error('no "N problems" button')
+  await sleep(200)
+  return page(
+    window,
+    `return [...document.querySelectorAll('[role=dialog][aria-label=problems] li')]
+       .map((row) => [...row.children].map((part) => part.textContent).join(' '))`,
+  )
+}
+
+const closeProblems = (window) =>
+  click(window, '[role=dialog][aria-label=problems] button', 'close')
+
+/** Capture the window as it is now into `dir/name.png`. */
+async function shoot(window, dir, name) {
+  // The editor and the library scroll the page to what they focused, which at
+  // the default size takes the header, and the preset name in it, out of view.
+  await page(window, `document.scrollingElement.scrollTop = 0; return true`)
+  await sleep(SETTLE_MS)
+  await painted(window)
+  const image = await window.webContents.capturePage()
+  if (image.isEmpty()) throw new Error(`${name}: capturePage returned nothing`)
+  writeFileSync(join(dir, `${name}.png`), image.toPNG())
+  const shot = image.getSize()
+  console.log(`[ui-shots] expression/${name}.png ${shot.width}x${shot.height} px`)
+}
+
+const onScreen = (name) =>
+  `return document.querySelector('header')?.textContent.includes(${JSON.stringify(name)}) === true`
+
+/**
+ * Break one expression of a fork and repair it.
+ *
+ * The fixture is not the studio's, so the step forks it first and edits the
+ * copy. Once the copy's expression stops parsing, the player refuses the file,
+ * drops it from the roster and moves to another preset, taking the file tab with
+ * it; so the error is read where it lands, the problems list, and the repair is
+ * written to the file directly, the way another editor's save would arrive. The
+ * studio keeps every problem it was told of, so "repaired" is the copy back on
+ * screen after its reload with no new problem naming it.
+ */
+async function expression(window, out, presets) {
+  pin(window, defaultSize)
+  await sleep(SETTLE_MS)
+  const dir = join(out, 'expression')
+  mkdirSync(dir, { recursive: true })
+
+  await holdFork(window)
+  await click(window, 'form button', 'save')
+  await until(window, `the player to report ${FORK_NAME}`, onScreen(FORK_NAME), 30_000)
+  await tab('file')(window)
+  await until(
+    window,
+    `${FORK_FILE} in the file tab`,
+    `return document.body.textContent.includes(${JSON.stringify(FORK_FILE)}) &&
+       document.querySelector('.cm-content')?.textContent.includes(${JSON.stringify(FORK_NAME)}) === true`,
+    30_000,
+  )
+
+  const file = join(presets, FORK_FILE)
+  const original = readFileSync(file, 'utf8')
+  const binding = new RegExp(`^(${EXPRESSION_PARAM}\\s*=\\s*)"[^"]*"`, 'm')
+  if (!binding.test(original)) throw new Error(`${FORK_FILE} binds no ${EXPRESSION_PARAM}`)
+  const broken = original.replace(binding, `$1"${BROKEN_EXPRESSION}"`)
+
+  await typeAndSave(window, broken)
+  const errorRow = (row) => row.startsWith('error ') && row.includes(FORK_FILE)
+  const start = Date.now()
+  let rows = []
+  for (;;) {
+    if (readFileSync(file, 'utf8') === broken) {
+      rows = await problemRows(window)
+      if (rows.some(errorRow)) break
+      await closeProblems(window)
+    }
+    if (Date.now() - start > 30_000)
+      throw new Error(`timed out waiting for a preset_error naming ${FORK_FILE}`)
+    await sleep(500)
+  }
+  const forkRows = rows.filter((row) => row.includes(FORK_FILE)).length
+  console.log(`[ui-shots] the player refused ${FORK_FILE}: ${rows.find(errorRow)}`)
+  await shoot(window, dir, 'expression-error')
+  await closeProblems(window)
+
+  // Atomically, as the studio writes: the player polls the directory and must
+  // never read half a file.
+  writeFileSync(`${file}.tmp`, original)
+  renameSync(`${file}.tmp`, file)
+  await tab('library')(window)
+  await until(
+    window,
+    `${FORK_NAME} back in the roster`,
+    `return [...document.querySelectorAll('li button')]
+       .some((node) => node.textContent.trim() === ${JSON.stringify(FORK_NAME)})`,
+    30_000,
+  )
+  await click(window, 'li button', FORK_NAME)
+  await until(window, `the player to report ${FORK_NAME} again`, onScreen(FORK_NAME), 30_000)
+  await tab('parameters')(window)
+  // Long enough for the watcher's next poll: a file that still failed would be
+  // reported again in it.
+  await sleep(3000)
+  const after = await problemRows(window)
+  const newest = after[0] ?? ''
+  const forkRowsAfter = after.filter((row) => row.includes(FORK_FILE)).length
+  if (forkRowsAfter > forkRows || newest.includes(FORK_FILE))
+    throw new Error(`${FORK_FILE} was reported again after its repair: ${newest}`)
+  await closeProblems(window)
+  if (!(await page(window, onScreen(FORK_NAME))))
+    throw new Error(`${FORK_NAME} left the screen after its repair`)
+  console.log(`[ui-shots] ${FORK_NAME} is back with no new problem`)
+  await shoot(window, dir, 'expression-restored')
 }
