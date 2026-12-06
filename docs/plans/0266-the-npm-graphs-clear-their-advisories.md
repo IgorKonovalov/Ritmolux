@@ -193,8 +193,8 @@ flowchart LR
 |---|---|---|---|
 | 1 — The site takes astro 7.4 and a fresh lockfile | dev | done | 9d4eb865 |
 | 2 — The studio takes its in-range bumps and a fresh lockfile | studio-builder | done | 2ea194b9 |
-| 3 — The studio moves to zod 4 | studio-builder | done | (this commit) |
-| 4 — The studio still edits a preset | studio-builder | not started | |
+| 3 — The studio moves to zod 4 | studio-builder | done | 54eb9430 |
+| 4 — The studio still edits a preset | studio-builder | blocked (question to owner) | |
 
 ### Notes
 
@@ -274,6 +274,25 @@ path empty, naming the key); `z.number()` now refuses Infinity, which JSON canno
 - typecheck, lint: exit 0. test: 50 files, 448 passed (443 + 5). build: ok; the renderer chunk is
   623.56 kB (gzip 196.74 kB) and vite prints its over-500-kB advisory; the size against zod 3
   was not measured.
+
+**Phase 4 (studio-builder), stopped on a question.** Nothing committed. Read off two runs of
+`env -u WAYLAND_DISPLAY xvfb-run -a npm --prefix studio run ui-shots` under the GPU lock, against
+`target/debug/ritmolux` from this tree (logs `live/p4-uishots-*.log`, the uncommitted prototype
+`live/p4-ui-shots-prototype.patch`):
+
+- As written, the command exits 1 on this box before a window exists: the session exports
+  `OZONE_PLATFORM=wayland`, so Electron goes to Wayland with `WAYLAND_DISPLAY` unset and exits
+  ("Failed to connect to Wayland display"). The fix is in the walk itself: pass
+  `--ozone-platform=x11` whenever `DISPLAY` is set, not only beside `WAYLAND_DISPLAY`. With it, the
+  existing 16 states pass off-screen on Electron 44.12.1 + zod 4.
+- The expression step as specified does not reach its second state, for reasons in the studio,
+  not the walk: (1) the fixture is a preset the studio did not create, so the first edit holds a
+  fork (ADR-0189); the walk can fork first. (2) Once the fork on screen carries an expression that
+  cannot parse, the player drops it and moves to another preset, so the file editor follows it
+  away and no marker is drawn on the broken binding; the error reaches only the banner and the
+  problems list. (3) The studio never clears a reported problem: `usePlayerEvents` keeps a bounded
+  history (32), and a clean reload removes nothing, so "wait for the error to clear" cannot be
+  observed in the studio without a studio change outside this phase's file.
 
 ### Close triggers
 
