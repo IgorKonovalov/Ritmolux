@@ -191,8 +191,10 @@ jobs:
   # the packaging question ADR-0038 keeps in release.yml.
   #
   # The SDK fetch is a network call, so a third-party outage can red a push.
-  # ADR-0181 accepts that and names an `actions/cache` on the pinned hash as the
-  # mitigation IF evidence arrives; do not add one speculatively.
+  # packaging/download-pinned.ps1 retries a transient failure; past that,
+  # ADR-0181 accepts the risk and names an `actions/cache` on the pinned hash as
+  # the mitigation IF evidence arrives for this fetch - the `foobar` job below
+  # carries one on its own evidence; do not add one here speculatively.
   #
   # Windows-only because Spout is a DirectX facility - there is no macOS or
   # Linux arm to add.
@@ -232,13 +234,23 @@ jobs:
   # Its own job, concurrent, for the reasons given for `spout`: a step on
   # `check (windows-latest)` would serialize an SDK fetch and a release-profile
   # core build into the critical path, and would name `check` as the subject
-  # when this breaks (ADR-0181 Alternative A). It pays the pinned-SDK fetch on
-  # every push, which ADR-0251 accepts on the same terms ADR-0181 did.
+  # when this breaks (ADR-0181 Alternative A).
+  #
+  # The SDK fetch is the network call ADR-0181 names as the outage risk, and
+  # this job carries the mitigation ADR-0181 names: the downloaded archive is
+  # cached, keyed on the pin file. Only the archive is cached, never the unpacked
+  # plugin-foobar/sdk/ tree - fetch-sdk.ps1 skips the SHA-256 check when the
+  # tree is already staged, but a cached archive always goes through it, so a
+  # cache entry is trusted exactly as much as a fresh download.
   foobar:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: Swatinem/rust-cache@v2
+      - uses: actions/cache@v4
+        with:
+          path: plugin-foobar/SDK-*.7z
+          key: foobar-sdk-${{ hashFiles('packaging/foobar/sdk-pin.ps1') }}
       # The same two scripts release.yml's `foobar` job uses, in the same order:
       # fetch-sdk.ps1 stages the pinned SDK at plugin-foobar/sdk/ and checks its
       # SHA-256, and build.ps1 builds the core's staticlib, the SDK's static

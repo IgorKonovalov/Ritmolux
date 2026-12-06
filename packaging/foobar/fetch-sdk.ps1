@@ -23,6 +23,7 @@ $ErrorActionPreference = "Stop"
 
 $script:root = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $script:root "sdk-pin.ps1")
+. (Join-Path (Split-Path -Parent $script:root) "download-pinned.ps1")
 $SdkVersion = $RlxSdkVersion
 $SdkUrl = $RlxSdkUrl
 $SdkSha256 = $RlxSdkSha256
@@ -60,20 +61,7 @@ if ((Test-Path $marker) -and (-not $Force)) {
 if ((-not (Test-Path $archive)) -or $Force) {
     Step "download SDK $SdkVersion"
     Write-Host "    $SdkUrl"
-    # Invoke-WebRequest on Windows PowerShell 5.1 negotiates TLS 1.0 by default
-    # against a server that requires 1.2, which surfaces as a bare "connection
-    # closed" rather than as a protocol error.
-    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-    # The progress bar makes 5.1's Invoke-WebRequest an order of magnitude
-    # slower and renders as noise in a CI log.
-    $priorProgress = $ProgressPreference
-    $ProgressPreference = "SilentlyContinue"
-    try {
-        Invoke-WebRequest -Uri $SdkUrl -OutFile $archive -UseBasicParsing
-    }
-    finally {
-        $ProgressPreference = $priorProgress
-    }
+    Invoke-PinnedDownload -Uri $SdkUrl -OutFile $archive
 }
 else {
     Write-Host "fetch-sdk.ps1: reusing $archive (use -Force to re-download)"
