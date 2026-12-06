@@ -192,8 +192,8 @@ flowchart LR
 | phase | owner | state | commit |
 |---|---|---|---|
 | 1 — The site takes astro 7.4 and a fresh lockfile | dev | done | 9d4eb865 |
-| 2 — The studio takes its in-range bumps and a fresh lockfile | studio-builder | done | (this commit) |
-| 3 — The studio moves to zod 4 | studio-builder | not started | |
+| 2 — The studio takes its in-range bumps and a fresh lockfile | studio-builder | done | 2ea194b9 |
+| 3 — The studio moves to zod 4 | studio-builder | done | (this commit) |
 | 4 — The studio still edits a preset | studio-builder | not started | |
 
 ### Notes
@@ -247,6 +247,33 @@ The Electron binary downloaded on Node 26 with no stub workaround (on first laun
 - `npx --prefix studio electron --version`: `v44.12.1`. `npm --prefix studio install-scripts ls`:
   No packages with unreviewed install scripts.
 - typecheck, lint: exit 0. test: 49 files, 443 passed.
+
+**Phase 3 (studio-builder).** `zod` 3.23.8 -> 4.6.7; the lockfile dedupes eslint-plugin-react-hooks'
+own zod onto the same 4.6.7. **No source change was needed**: the five files typecheck unchanged
+on zod 4, and none of them uses an API whose meaning moved (no `z.record`, no `.default()`, no
+`.passthrough()`/`.merge()`, no error maps or `ZodError` formatting). The changes that do apply
+were read against the call sites: `.strict()` still refuses an unknown key (now as one issue,
+path empty, naming the key); `z.number()` now refuses Infinity, which JSON cannot carry anyway;
+`.int()` now means a safe integer, which every count and index on the wire already is;
+`.catch('modal')` on a param's `kind` behaves as before.
+
+- The three refusals keep their prefix and path; only the zod-authored tail moved, e.g.
+  `the bar grid is not one the studio reads: bar_starts.1 Too small: expected number to be >=0`,
+  `the job file is not one this studio reads: fps a rate is a whole number ...` (the studio's own
+  regex message), `the schema document is not one this studio reads: systems.0.params.0.group
+  Invalid option: expected one of ...`.
+- **No existing test's expected message changed**; none asserted a zod-authored tail. Tests added,
+  each holding the prefix and the failing path and leaving the tail free:
+  `electron/render/job.test.ts` "names the field it refused after its own prefix" (fps, and a stray
+  key), `electron/player/schema.test.ts` "names the path it refused after its own prefix", and the
+  new `shared/render.test.ts` (the bar grid had no test: a good grid, two malformed ones, a stray
+  key).
+- `node scripts/check-npm-audit.mjs`: exit 0. studio shipped 0 readings; studio full 23 below the
+  critical line (the electron-builder chain and tar, Phase 2); site full 1 (katex, Phase 1).
+  `npm --prefix studio audit`: 12 (11 moderate, 1 high = tar).
+- typecheck, lint: exit 0. test: 50 files, 448 passed (443 + 5). build: ok; the renderer chunk is
+  623.56 kB (gzip 196.74 kB) and vite prints its over-500-kB advisory; the size against zod 3
+  was not measured.
 
 ### Close triggers
 

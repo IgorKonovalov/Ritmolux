@@ -73,4 +73,25 @@ describe('the job file', () => {
       readJob(JSON.stringify({ version: 1, audio: '/a.flac', preset: 'P', fps: '29.97' })),
     ).toThrow(/not one this studio reads/)
   })
+
+  it('names the field it refused after its own prefix', () => {
+    // The prefix is the studio's and the tail is the validator's, so the test
+    // holds the prefix and the path and leaves the validator's wording free.
+    const job = {
+      version: 1,
+      audio: '/a.flac',
+      preset: 'P',
+      fps: '29.97',
+      size: '1920x1080',
+      tier: 'rich',
+      output: '/o.mp4',
+      neural: null,
+    }
+    expect(() => readJob(JSON.stringify(job))).toThrow(
+      /^the job file is not one this studio reads: fps \S/,
+    )
+    expect(() => readJob(JSON.stringify({ ...job, fps: '30', stray: 1 }))).toThrow(
+      /^the job file is not one this studio reads: .*stray/,
+    )
+  })
 })

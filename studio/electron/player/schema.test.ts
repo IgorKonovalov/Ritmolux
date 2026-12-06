@@ -83,6 +83,15 @@ describe('parsing a document', () => {
     expect(() => parseSchemaDocument(JSON.stringify(unknown))).toThrow(SchemaError)
   })
 
+  it('names the path it refused after its own prefix', () => {
+    const unknown = JSON.parse(MINIMAL) as Record<string, unknown>
+    const systems = unknown.systems as { params: Record<string, unknown>[] }[]
+    systems[0].params[0].group = 'sound'
+    expect(() => parseSchemaDocument(JSON.stringify(unknown))).toThrow(
+      /^the schema document is not one this studio reads: systems\.0\.params\.0\.group \S/,
+    )
+  })
+
   it('refuses something that is not JSON at all, with what the parser said', () => {
     expect(() => parseSchemaDocument('loaded 41 preset(s) from ...')).toThrow(/not JSON/)
   })
