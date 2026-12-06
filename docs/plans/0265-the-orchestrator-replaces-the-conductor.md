@@ -306,9 +306,9 @@ flowchart LR
 | phase | owner | state | commit |
 |---|---|---|---|
 | 1 — The non-negotiables become a public document | dev | done | 26ce6229 |
-| 2 — The harness moves to LLM_Skills | dev | done | committed with this row; LLM_Skills c29cda5, c152a5b |
-| 3 — The machine is guarded: lane scripts and hooks | dev | not started | |
-| 4 — The orchestrate skill, and the lanes lose the conductor | dev | not started | |
+| 2 — The harness moves to LLM_Skills | dev | done | 976d42e4; LLM_Skills c29cda5, c152a5b, 4edc6ae |
+| 3 — The machine is guarded: lane scripts and hooks | dev | done | LLM_Skills cc959fd |
+| 4 — The orchestrate skill, and the lanes lose the conductor | dev | done | committed with this row; LLM_Skills c742c49 |
 | 5 — Shake-down | human | not started | |
 | 6 — The conductor retires | dev | not started | |
 
@@ -328,6 +328,23 @@ flowchart LR
 - Phase 2: also touched, outside the file list: `scripts/gates.manifest.mjs` (the removed gate's two
   roster entries, or `check-gate-carriers` goes red) and `docs/developing.md` (its two rows in the
   pre-push table).
+- Phase 2: the "new session lists the skills" check was read from this session after the relink
+  (the project skills and `llm-skills` listed; `handoff` is `disable-model-invocation`, so it is
+  user-invocable only and never listed to an agent), not from a newly started session.
+- Phase 3: `lane-check.sh` runs `cargo nextest run --workspace -E 'binary(a) | binary(b)'`; there is
+  no `test-changed.mjs` here. The tests have no switch that fails on a missing adapter, so it fails
+  on a missing lavapipe ICD before the run and on a `skipped:` off-baseline or no-adapter line in
+  the log after it. Lock files live in the git common dir, found per worktree. A rehearsal renders
+  each `--preset` run through the `shot` example. A `golden` run through it passed 5 of 5.
+- Phase 4: also touched, outside the file list: `.gitignore` gains `/live/`, where `lane-check.sh`
+  and the session runners write. `CLAUDE.md` loses its `tools/conductor/` layout row now, not in
+  Phase 6, because this phase's grep over `projects/ritmolux` must print nothing. The push hook
+  drops its conductor branch: a push asks the owner in every session. The `dev <-> studio-builder`
+  Skill-tool handoff is gone in a human-started session too; a lane stops at the sibling's phase.
+- Phase 4: the fresh-session check was a separate agent given only `SKILL.md`, `lane-rules.md` and
+  the plans index. It named a lane, or why there is none, for each approved plan. Its five gaps
+  (resuming on an existing branch, a plan whose next phase is `human`, a timing plan running alone,
+  a wrong rule number, readiness for a plan approved before the skill) were fixed before the commit.
 - Phase 1: `docs/principles.md` adds one bullet not in `CLAUDE.md`'s list, "Write counts out of
   prose", because `check-system-counts.mjs` and the pre-push hook cite the written rules for it.
 

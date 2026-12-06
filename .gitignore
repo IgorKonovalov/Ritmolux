@@ -48,6 +48,11 @@ Thumbs.db
 .claude/
 CLAUDE.md
 
+# A lane's untracked working area (the orchestrate skill's lane rules): gate
+# logs, the owner's live-session runners, rehearsal stills and the binaries they
+# run. Archived by archive-live.sh before the worktree goes.
+/live/
+
 # Python bytecode from the tools/ stages (Plan 0106). The stages themselves
 # are committed; their caches are not.
 __pycache__/
