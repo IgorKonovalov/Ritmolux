@@ -6,7 +6,7 @@
 //! render pass. The reactivity gate spends ~85 % of its frames on exactly that —
 //! `WARMUP_HOPS` renders per capture, at silence, read back by nobody — and the
 //! only thing that makes skipping them safe is that **analysis is a pure
-//! function of its window** (`CLAUDE.md`): the render pass never touches the
+//! function of its window** (`docs/principles.md`): the render pass never touches the
 //! analyzer, so the frames a warmed-up run publishes must be the frames a fully
 //! rendered run published, bit for bit.
 //!

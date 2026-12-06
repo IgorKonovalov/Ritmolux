@@ -30,7 +30,7 @@
 //! unaffected; but read the vector as "which stimuli move this preset", not as
 //! four independent bindings.
 //!
-//! Determinism is unchanged (`CLAUDE.md`): every `core::signal` generator is a
+//! Determinism is unchanged (`docs/principles.md`): every `core::signal` generator is a
 //! pure function of its arguments — no wall clock, seeded noise only — and the
 //! analysis is a pure function of its window, so the vector printed below is
 //! reproducible run to run and machine to machine.

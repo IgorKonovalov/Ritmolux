@@ -216,8 +216,8 @@ echo "pre-push: running the fast subset (doc links, backlog claims, comment hygi
 # reconstructing why a threshold exists. The boundary between the two rules is
 # the filename list inside the script, which is also the only place its roster is
 # written down - a count of it here would be falsified by every document added. Push time is the right moment for the same reason it is for
-# the index-row gate above: the convention alone was tried, has been in CLAUDE.md
-# throughout, and is exactly how those documents accumulated 235 bare citations.
+# the index-row gate above: the convention alone was tried, has been a written rule
+# throughout (docs/principles.md), and is exactly how those documents accumulated 235 bare citations.
 # Same cost class again - one file read per document and a regex scan of each.
 #
 # The release-tag gate (ADR-0203) is the only one whose
@@ -253,7 +253,7 @@ echo "pre-push: running the fast subset (doc links, backlog claims, comment hygi
 # right today, so the number is the defect rather than its value: two systems
 # landed three days apart and each close found sentences carrying the old total,
 # one of them inside an assertion MESSAGE, which no comment lexer sees. Push time
-# for the index-row reason again - CLAUDE.md has asked for count-free phrasing
+# for the index-row reason again - docs/principles.md asks for count-free phrasing
 # throughout, and that is exactly how those sentences accumulated. Same cost
 # class as the gates beside it: one file read per tracked document and a regex
 # scan of each. `count-allow: <why>` on the line is the escape, and the reason is

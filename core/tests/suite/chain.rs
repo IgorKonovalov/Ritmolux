@@ -3,7 +3,7 @@
 //! Every other suite covers **one** box of the architecture. `rlx-ring`'s unit
 //! tests and Miri cover the SPSC ring in isolation; `core/tests/dsp.rs` covers the
 //! analyzer; `golden.rs` covers the renderer. Nothing followed a sample all the way
-//! across, so the sentence CLAUDE.md opens with — *the ring buffer is the seam
+//! across, so the rule docs/principles.md states — *the ring buffer is the seam
 //! between audio and render* — was defended by design review and by nothing that
 //! runs.
 //!
@@ -278,7 +278,7 @@ fn ring_overflow_drops_samples_and_the_chain_keeps_running() {
 }
 
 /// Claim 4: format validation rejects at the boundary and never panics. The intake
-/// is the one place sample rate and channel count are checked (CLAUDE.md: validate
+/// is the one place sample rate and channel count are checked (docs/principles.md: validate
 /// at the boundary, trust inside), so a bad format must come back as a typed error
 /// rather than reaching the hot path or unwinding.
 ///

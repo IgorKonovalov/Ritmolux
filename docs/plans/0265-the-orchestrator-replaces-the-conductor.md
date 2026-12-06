@@ -1,6 +1,6 @@
 # 0265 — The orchestrator replaces the conductor
 
-> **Status:** approved (2026-12-06)
+> **Status:** in-progress
 > **Created:** 2026-12-06
 > **Owner skill(s):** dev, human
 > **Related ADRs:** [ADR-0273](../adrs/0273-an-orchestrator-session-runs-approved-plans-and-the-agent-harness-lives-outside-the-repository.md) (supersedes 0205, 0207, 0210; amends 0188, 0248), ADR-0182 (lanes under `.claude/worktrees/`, unchanged), ADR-0156 (the per-phase gate, unchanged), ADR-0249 (`Blocks merge: no`, unchanged)
@@ -305,7 +305,7 @@ flowchart LR
 
 | phase | owner | state | commit |
 |---|---|---|---|
-| 1 — The non-negotiables become a public document | dev | not started | |
+| 1 — The non-negotiables become a public document | dev | done | committed with this row |
 | 2 — The harness moves to LLM_Skills | dev | not started | |
 | 3 — The machine is guarded: lane scripts and hooks | dev | not started | |
 | 4 — The orchestrate skill, and the lanes lose the conductor | dev | not started | |
@@ -313,6 +313,16 @@ flowchart LR
 | 6 — The conductor retires | dev | not started | |
 
 ### Notes
+
+- Phase 1: the done-when grep still prints three lines, all in plan records a `dev` session does not
+  edit: `docs/plans/0214-the-linux-arm-reports-back.md` lines 190 and 480 (a phase's file list and
+  its log) and `docs/plans/README.md` line 606 (a dated narrative). Left as they are.
+- Phase 1: the plan names `docs/README.md` for the layout row; no such file exists, and the row went
+  into the root `README.md`'s "Repository layout" instead. `docs/principles.md` is not added to
+  `check-reader-prose.mjs`'s list or to the site, so the gate does not read it; its citations are
+  links anyway.
+- Phase 1: `docs/principles.md` adds one bullet not in `CLAUDE.md`'s list, "Write counts out of
+  prose", because `check-system-counts.mjs` and the pre-push hook cite the written rules for it.
 
 ### Close triggers
 

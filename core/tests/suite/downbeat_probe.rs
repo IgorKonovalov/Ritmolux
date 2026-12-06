@@ -303,7 +303,7 @@ const NOISE: f32 = 0.10;
 const NOISE_FLOORS: [f32; 4] = [0.0, 0.05, 0.10, 0.25];
 
 /// xorshift64* — three lines, no dependency, and explicitly seeded so nothing
-/// here is unseeded randomness (CLAUDE.md's determinism rule).
+/// here is unseeded randomness (the determinism rule in docs/principles.md).
 struct Rng(u64);
 
 impl Rng {

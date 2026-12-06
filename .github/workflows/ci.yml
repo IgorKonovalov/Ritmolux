@@ -340,8 +340,9 @@ jobs:
       # gate above asks of a `.rs` comment, and the boundary between the two rules
       # is the filename list inside the script - which is also the only place that
       # roster is written down, so a count of it here would be falsified by every
-      # document added. The convention alone was tried: CLAUDE.md has asked for
-      # bare-number citation throughout, and that is how those documents
+      # document added. The convention alone was tried: the written rules
+      # (docs/principles.md) ask for bare-number citation throughout, and that is
+      # how those documents
       # accumulated 235 of them.
       - run: node scripts/check-reader-prose.mjs
       # And the release-tag gate (ADR-0203): the version main declares has an annotated

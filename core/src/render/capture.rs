@@ -4,7 +4,7 @@
 //!
 //! **Not the hot path.** The readback blocks (`map_async` + `poll(Wait)`); it is
 //! only ever driven by capture/QA tooling, never wired into the live `render`
-//! loop (see CLAUDE.md real-time rules). The panic-denial pragma below is kept
+//! loop (see the real-time rules in docs/principles.md). The panic-denial pragma below is kept
 //! anyway so every file under `render/` satisfies the hygiene guard.
 
 #![deny(
@@ -259,7 +259,7 @@ pub(crate) fn read_back_linear(
 }
 
 /// Decode one IEEE-754 binary16 to `f32`. Twelve lines rather than a `half`
-/// dependency: it is test-only, and "every new crate is a cost" (CLAUDE.md).
+/// dependency: it is test-only, and "every new crate is a cost" (docs/principles.md).
 ///
 /// Subnormals are handled by arithmetic (`mantissa * 2^-24`, exact in `f32`)
 /// rather than by renormalizing bit surgery, so there is no loop to bound.

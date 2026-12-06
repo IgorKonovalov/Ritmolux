@@ -73,7 +73,7 @@ Adding an event or a field is additive under the same `v`; changing or removing 
   reach the port can move a parameter on the running show; that is the feature, and it is also
   the whole of the exposure, since OSC carries no authentication. (ADR-0176)
 - Nothing on the control path MAY touch the audio thread, the ring or the analyzer. The listener
-  decodes and enqueues; the render thread drains between frames. (CLAUDE.md non-negotiables)
+  decodes and enqueues; the render thread drains between frames. ([principles](../principles.md#cross-cutting-non-negotiables))
 - The listener thread MUST NOT allocate per packet after start. The decoded action carries names
   inline rather than heap-allocated, and the queue's capacity is reserved once at construction.
 - The decoder MUST **accept only what it understands**. A well-formed message to an unknown

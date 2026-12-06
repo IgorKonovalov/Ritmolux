@@ -1,4 +1,4 @@
-# Determinism gate (NFR section 6 / CLAUDE.md "Determinism where it's
+# Determinism gate (NFR section 6 / docs/principles.md "Determinism where it's
 # testable"): analysis code is a pure function of its input - no wall-clock
 # reads, no unseeded RNG. clippy config is per-run, not per-crate, so the ban
 # is global: core must be clock-free (scenes receive time/seed from the

@@ -1769,7 +1769,7 @@ fn the_pre_repair_ridge_passed_the_old_gate_and_fails_this_one() {
 ///
 /// Deliberately free of `time` terms: a fixture that is a pure function of its
 /// excitation is one the reader can reason about, and the determinism rule in
-/// `CLAUDE.md` applies to test content as much as to analysis.
+/// `docs/principles.md` applies to test content as much as to analysis.
 fn emptying_canvas() -> Preset {
     Preset::from_toml_str(
         r##"

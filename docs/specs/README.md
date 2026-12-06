@@ -21,16 +21,16 @@ Three artifacts answer three different questions; keep them distinct:
 A spec is **behavioral intent**, not mechanical surface: "`rlx_push_samples` MUST NOT
 allocate or block" belongs here; the exact C signature of `rlx_push_samples` belongs in the
 header. Specs are per *subsystem behavioral contract*, not per file — a subsystem with no
-non-obvious invariant gets no spec. This layer also overlaps CLAUDE.md's non-negotiables and
+non-obvious invariant gets no spec. This layer also overlaps [the principles](../principles.md) and
 the module doc headers on purpose: the specs are the *granular, checkable* form (MUST-
-statements + scenarios); CLAUDE.md is orientation. They must not drift apart.
+statements + scenarios); the principles page is the rule. They must not drift apart.
 
 ## Index
 
 | Spec | Subsystem | Governing ADRs |
 |------|-----------|----------------|
 | [0001-c-abi.md](0001-c-abi.md) | The versioned `extern "C"` surface the foobar plugin links | 0003, 0001 |
-| [0002-ring-determinism.md](0002-ring-determinism.md) | SPSC ring seam + pure-function DSP determinism | 0001 (+ CLAUDE.md non-negotiables); Plan 0005 |
+| [0002-ring-determinism.md](0002-ring-determinism.md) | SPSC ring seam + pure-function DSP determinism | 0001 (+ [principles](../principles.md)); Plan 0005 |
 | [0003-studio-control-protocol.md](0003-studio-control-protocol.md) | The OSC control-in vocabulary a studio drives the player through | 0176, 0175, 0164, 0143 |
 
 `player-schema.json` beside them is **not a spec**. It is the document `ritmolux --schema` prints,

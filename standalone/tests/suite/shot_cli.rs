@@ -1959,7 +1959,7 @@ fn parser_flag_literals(source: &str) -> Vec<String> {
 /// `docs/capturing.md`'s table.
 ///
 /// That matters on this CLI specifically — it is the one the `preset-author`
-/// lane drives, and `CLAUDE.md` routes that lane to `docs/capturing.md`, whose
+/// lane drives, and that lane works from `docs/capturing.md`, whose
 /// table is transcribed from the usage text. A flag that exists and is
 /// undocumented is invisible to the only consumer that needs it.
 ///

@@ -4,7 +4,7 @@
 //! (a) Every hot-path module carries the panic-denial pragma, so a newly
 //!     added hot module can't silently ship without it.
 //! (b) Every direct dependency in a workspace member manifest is exact-pinned
-//!     (`=x.y.z`), per CLAUDE.md ("pin direct dependencies to exact versions").
+//!     (`=x.y.z`), per docs/principles.md ("pin direct dependencies to exact versions").
 //! (c) No scene multiplies the shared clock by a settable field — every bindable
 //!     rate integrates a phase instead (ADR-0132, ADR-0135).
 //! (d) Every `SystemKind` has a gallery image in `scripts/docs-shots.mjs`, and
@@ -552,7 +552,7 @@ fn check_exact_pins(manifest: &Path) {
             assert!(
                 version.starts_with('='),
                 "{}: dependency `{name}` is not exact-pinned (found `{version}`); \
-                 use `=x.y.z` (CLAUDE.md).",
+                 use `=x.y.z` (docs/principles.md).",
                 manifest.display(),
             );
         }

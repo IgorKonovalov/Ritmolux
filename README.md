@@ -169,6 +169,7 @@ docs/
 ├── configuration.md # Every flag, environment variable and config.toml key, with defaults and precedence.
 ├── developing.md    # Building from a checkout, and every step the pre-push gate runs.
 ├── nfr.md           # Quantified v1 non-functional requirements (the numbers behind "lightweight").
+├── principles.md    # The cross-cutting non-negotiables and known pitfalls every change is held to.
 ├── preset-guide.md  # START HERE for presets: the illustrated entrance — the systems, one
 │                    #   picture each, and the loop you work in.
 ├── preset-tuning-walkthrough.md  # One preset tuned over five steps, with the picture AND the

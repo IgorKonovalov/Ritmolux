@@ -526,7 +526,7 @@ fn a_frame_with_no_dominant_band_has_no_ground() {
     // exact flatness, and on nothing the renderer produces.
     let noise = image(96, 96, |x, y| {
         // splitmix64 over the pixel index — seeded, so the frame is the same
-        // every run (the determinism rule in CLAUDE.md applies to fixtures too).
+        // every run (the determinism rule in docs/principles.md applies to fixtures too).
         let mut z = (u64::from(y) * 96 + u64::from(x)).wrapping_add(0x9E37_79B9_7F4A_7C15);
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
         z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);

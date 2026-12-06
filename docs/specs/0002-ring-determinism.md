@@ -20,10 +20,10 @@ analysis that consumes it. It states what must be true, not how it is implemente
 
 - The audio thread MUST NOT block, heap-allocate, lock a contended mutex, log, or do file I/O.
   It hands samples to the ring and returns. An underrun is an audible click; a blocked callback
-  is a stutter. (CLAUDE.md non-negotiables)
+  is a stutter. ([principles](../principles.md#cross-cutting-non-negotiables))
 - The seam between audio and render MUST be the lock-free **SPSC** ring buffer — exactly one
   producer (the audio thread) and one consumer (the render thread). Neither loop is driven
-  directly off the other; the ring absorbs the cadence mismatch. (CLAUDE.md)
+  directly off the other; the ring absorbs the cadence mismatch. ([principles](../principles.md))
 - The ring MUST be **data-race-free** under concurrent single-producer/single-consumer access.
   It lives in `rlx-ring` — a workspace member with **no dependencies**, so Miri can interpret its
   `unsafe` without compiling the wgpu/naga graph — and the CI `miri` job proves it on every push.
@@ -34,7 +34,7 @@ analysis that consumes it. It states what must be true, not how it is implemente
   balances ([ADR-0215](../adrs/0215-the-analyzer-publishes-an-absolute-stereo-field.md)) — the beat/bar clock) MUST be a
   **pure function of the input stream**: no wall-clock reads, no unseeded randomness, no ambient
   state. The same sequence of hops fed to a freshly
-  constructed `Analyzer` MUST produce a bit-identical sequence of analysis frames. (CLAUDE.md
+  constructed `Analyzer` MUST produce a bit-identical sequence of analysis frames. ([principles](../principles.md),
   "determinism where it's testable")
 - **That bit-identity is scoped to one build on one machine** ([ADR-0071](../adrs/0071-a-numeric-test-contract-states-a-property-or-names-its-machine.md), [Plan 0060](../plans/done/0060-a-test-number-states-a-property-or-names-its-machine.md)). It is exactly what `analysis_is_deterministic` asserts, and it asserts it by running both analyzers in a single process. Reproduction of the *same bits* across architectures, toolchains or optimization levels is deliberately **not** claimed: `f32::sin` lowers to the platform libm and `rustfft` dispatches NEON on aarch64 where it dispatches AVX/SSE on x86_64, so identical input legitimately lands tens of ULP apart — the `macos-26-arm64` runner reads within `2e-5` relative of the x86_64 `*_raw` levels. A test that freezes measured bits is therefore a measurement pinned to its architecture, not a consequence of this invariant.
 - **The unit of determinism is the stream, not the window** ([Plan 0048](../plans/done/0048-analysis-v2-and-the-retune.md) / [ADR-0049](../adrs/0049-analysis-v2-dual-resolution-axis-normalized-bands.md) + [ADR-0050](../adrs/0050-downbeat-and-phrase-tracking-with-confidence-fallback.md)).
@@ -57,9 +57,9 @@ analysis that consumes it. It states what must be true, not how it is implemente
   what that window sees and nothing further back. What all five share is that no track and no
   history can make `0` mean anything but centred.
 - Any visual jitter or randomness, when wanted, MUST be **explicitly seeded** so a scene is
-  reproducible from its seed. (CLAUDE.md)
+  reproducible from its seed. ([principles](../principles.md))
 - Sample rate, channel count, and buffer size MUST be validated once where audio enters the
-  core; the hot DSP path downstream trusts them. (CLAUDE.md "validate at the boundary")
+  core; the hot DSP path downstream trusts them. ([principles](../principles.md), "validate at the boundary")
 
 ## Scenarios
 

@@ -25,8 +25,8 @@
 // it: `node scripts/check-reader-prose.mjs scripts/fixtures/reader-prose`
 // expects exit 1 and six breaks. CI and the pre-push hook pass nothing.
 //
-// WHY A GATE AND NOT A CONVENTION. The convention was tried: `CLAUDE.md` has
-// asked for bare-number citation in documentation for as long as it has existed,
+// WHY A GATE AND NOT A CONVENTION. The convention was tried: the written rules (now `docs/principles.md`)
+// have asked for bare-number citation in documentation from the start,
 // and that is precisely how these five accumulated 235 of them. The same
 // substitution has already been made twice in this repository for the same
 // reason — close-ceremony archiving and index-row length were both conventions
@@ -258,6 +258,6 @@ console.error(
     "\n" +
     "This rule is scoped to the list above. Every code comment and every" +
     " **Contribute** page keeps bare-number citation, which is what ADR-0127\n" +
-    "and CLAUDE.md ask for everywhere else.",
+    "and docs/principles.md ask for everywhere else.",
 );
 process.exit(1);

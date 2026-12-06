@@ -2,7 +2,7 @@
 //! draw one frame.
 //!
 //! The render loop is driven by the frontend at display cadence and is fully
-//! decoupled from audio delivery — the ring buffer is the seam (CLAUDE.md).
+//! decoupled from audio delivery — the ring buffer is the seam (docs/principles.md).
 //! Cycling moves between loaded presets (ADR-0002); each preset names a built-in
 //! system and binds its parameters to expressions the renderer evaluates from
 //! the analysis frame plus the shared scene clock.

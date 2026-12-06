@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Assert that no sentence writes down how many systems the roster has.
 //
-// `CLAUDE.md` has always asked for count-free phrasing — "the whole embedded
-// set" over a hard number — and the convention alone did not hold it. Two
+// The written rules (now `docs/principles.md`) have always asked for
+// count-free phrasing — "the whole embedded set" over a hard number — and the
+// convention alone did not hold it. Two
 // systems landed three days apart and each close found sentences carrying the
 // old total: "all twelve" in a reader page, "All twelve systems have one" in
 // another, and five more in `core/`, one of them inside an assertion MESSAGE
