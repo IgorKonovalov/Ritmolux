@@ -88,8 +88,8 @@ flowchart LR
   → 5.1.2, and `@typescript-eslint/eslint-plugin` and `@typescript-eslint/parser` 8.70.1 → 8.74.0.
   Then regenerate `studio/package-lock.json` so that cross-spawn (≥ 7.1.1), brace-expansion,
   fast-uri, follow-redirects, joi, source-map-js, tar and undici resolve to fixed releases. Bumping
-  electron strands its `allowScripts` entry, so re-approve it as `electron@44.12.1`
-  (`docs/developing.md`, "npm 11 runs a dependency's install script only when `allowScripts` names
+  electron strands its `allowScripts` entry, so re-approve it as `electron@44.12.1` and drop the
+  `electron@44.4.3` entry (`docs/developing.md`, "npm 11 runs a dependency's install script only when `allowScripts` names
   it"). Move `electron-builder` to 26.18.0 **only if** that clears an advisory in
   `npm --prefix studio audit`. Otherwise leave it at 26.15.3: a packager bump that fixes nothing is
   a release risk for no gain.
@@ -107,24 +107,31 @@ flowchart LR
 
 ### Phase 3 — The studio moves to zod 4
 
+> Amended 2026-12-06 by the orchestrator at the readiness read (ADR-0248): line refs corrected
+> (121, 86), and the third zod error site, `electron/player/schema.ts`, added to the prefixes kept.
+
 - **Owner skill:** studio-builder
 - **What:** Pin `zod` to 4.6.7. Move the five importing files to the zod 4 API:
   `shared/protocol.ts`, `shared/schema.ts`, `shared/judging.ts`, `shared/render.ts` and
   `electron/render/job.ts`. Zod 4 changes some semantics, and each needs reading where the studio
   relies on it: `.strict()` objects, `z.record` (now two arguments), `.default()` and `.optional()`
-  interplay, and the wording of issue messages. `shared/render.ts:120` and
-  `electron/render/job.ts:85` build user-facing errors from `issues[0].path` and `.message`. Keep
-  their prefixes unchanged; the zod-authored tail may read differently.
-- **Files touched:** `studio/package.json`, `studio/package-lock.json`, the five files above, and
-  any test under `studio/test/` that asserts a zod-authored message.
+  interplay, and the wording of issue messages. `shared/render.ts:121`,
+  `electron/render/job.ts:86` and `electron/player/schema.ts:47-49` (which parses through
+  `shared/schema.ts`'s `schemaDocumentSchema` without importing zod itself) build user-facing
+  errors from `issues[0].path` and `.message`. Keep their prefixes unchanged; the zod-authored tail
+  may read differently.
+- **Files touched:** `studio/package.json`, `studio/package-lock.json`, the five files above,
+  `electron/player/schema.ts` if its issue handling needs a change, and any test under
+  `studio/test/` that asserts a zod-authored message or covers a prefix below.
 - **Done when:**
   - `node scripts/check-npm-audit.mjs` exits 0. Nothing in the studio's shipped graph is high, and
     nothing in any graph is critical.
   - `npm --prefix studio run typecheck`, `lint` and `test` exit 0, and no test was deleted or
     loosened to get there. Each test whose expected message changed is named in the log.
-  - A malformed render job and a malformed bar grid are still rejected with their existing
-    `the job file is not one this studio reads:` and `the bar grid is not one the studio reads:`
-    prefixes and the failing path. A test covers each if none does today.
+  - A malformed render job, a malformed bar grid and a malformed schema document are still
+    rejected with their existing `the job file is not one this studio reads:`,
+    `the bar grid is not one the studio reads:` and `the schema document is not one this studio
+    reads:` prefixes and the failing path. A test covers each if none does today.
   - `npm --prefix studio run build` succeeds.
 
 ### Phase 4 — The studio still edits a preset
