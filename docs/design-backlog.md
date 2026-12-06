@@ -37,7 +37,6 @@ snapshots, and the surface moves (same rule the lanes apply to their own referen
 - [0248 — nothing in this repo asks whether a groundless luminous field is a composition or a fill, and four shipped presets are the open cases](#0248--nothing-in-this-repo-asks-whether-a-groundless-luminous-field-is-a-composition-or-a-fill-and-four-shipped-presets-are-the-open-cases)
 - [0259 — the attractor rasterizes 600 000 sprites a frame, and a compute scatter would cut that term tenfold at the price of the look](#0259--the-attractor-rasterizes-600-000-sprites-a-frame-and-a-compute-scatter-would-cut-that-term-tenfold-at-the-price-of-the-look)
 - [0262 — the diffusion filter's cost page reads 2.5x what `quality` measured on Linux, and nothing says which profile a reader should start from](#0262--the-diffusion-filters-cost-page-reads-25x-what-quality-measured-on-linux-and-nothing-says-which-profile-a-reader-should-start-from)
-- [0267 — the conductor's `Remove-Item` deletion bound was never asked of the real CLI](#0267--the-conductors-remove-item-deletion-bound-was-never-asked-of-the-real-cli)
 - [0276 — a collage element's own drift and spin are too slow for the animation gate to see, so a sparse canvas reads as frozen](#0276--a-collage-elements-own-drift-and-spin-are-too-slow-for-the-animation-gate-to-see-so-a-sparse-canvas-reads-as-frozen)
 - [0278 — `plexus` lays its points in a cube or on a plane, so a turning wire sphere is only approximated](#0278--plexus-lays-its-points-in-a-cube-or-on-a-plane-so-a-turning-wire-sphere-is-only-approximated)
 - [0290 — the voxel scene fell to about 5 fps live on `Rich`, where headless `shot` reads 8 ms a frame](#0290--the-voxel-scene-fell-to-about-5-fps-live-on-rich-where-headless-shot-reads-8-ms-a-frame)
@@ -1423,23 +1422,6 @@ are documentation:
   `present: rendering .attractor_leviathan. at 1920x1080 in: docs/diffusion-filter.md`
 - **Verified 2026-09-27** — the page leads with `quality` by example:
   `present: --profile quality --prompt in: docs/diffusion-filter.md`
-
-## 0267 — the conductor's `Remove-Item` deletion bound was never asked of the real CLI
-
-[Plan 0208](plans/done/0208-the-conductors-safety-claims-get-their-evidence.md) put the allowlist's
-refusals on a recorded transcript (ADR-0233), and the probe ran on Linux. The PowerShell tool exists
-only on Windows, so every `Remove-Item` deny rule, including `PowerShell(Remove-Item *$*)` and the
-quoted-absolute-path twins added at the close, rests on the `decide` model rather than on what the
-CLI did. The shape the plan named, `Remove-Item -Recurse $env:USERPROFILE\WORK`, is one of them.
-`node tools/conductor/spike/matcher-probe.mjs` on a Windows box answers it, and the verdicts go in
-the `spike/README.md` table beside the Linux ones.
-
-- **Raised:** 2026-09-27 by `architect`, filing Plan 0208's close review finding 0 (minor), also
-  recorded in ADR-0233's Outcome. **Owner if taken:** `human` (a Windows run of the probe) then
-  `dev` (moving the cases onto the table).
-- **Verified 2026-09-27** — the rule exists and the table says it was not asked:
-  `present: PowerShell\(Remove-Item \*\$\*\) in: tools/conductor/settings.conductor.json`
-- **Verified 2026-09-27** — `present: Remove-Item -Recurse .*not asked in: tools/conductor/spike/README.md`
 
 ## 0276 — a collage element's own drift and spin are too slow for the animation gate to see, so a sparse canvas reads as frozen
 

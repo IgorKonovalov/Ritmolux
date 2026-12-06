@@ -336,6 +336,7 @@ accepted cost" are different documents and only one of them is honest.
 - [0295 — a solid voxel lights only itself, so a glowing structure fakes its light with ambient and bloom](#0295--a-solid-voxel-lights-only-itself-so-a-glowing-structure-fakes-its-light-with-ambient-and-bloom)
 - [0296 — `bloom_amount` declares `0..1` as the range that reads, and five shipped presets sit past it](#0296--bloom_amount-declares-01-as-the-range-that-reads-and-five-shipped-presets-sit-past-it)
 - [0297 — Voxel Neon and Voxel Ice are Voxel Ember recoloured, and the owner wants three worlds](#0297--voxel-neon-and-voxel-ice-are-voxel-ember-recoloured-and-the-owner-wants-three-worlds)
+- [0267 — the conductor's `Remove-Item` deletion bound was never asked of the real CLI](#0267--the-conductors-remove-item-deletion-bound-was-never-asked-of-the-real-cli)
 <!-- toc:end -->
 
 ## The ledger
@@ -704,6 +705,7 @@ gate precisely so this entry could not be orphaned by that outcome, and it disch
 | 0296 | `bloom_amount` declares `0..1` as the range that reads, and five shipped presets sit past it | [Plan 0262](plans/done/0262-bloom-amount-declares-the-range-it-reads.md). Declared `0..2`; Tidepool stays past it. **Closed 2026-10-11** |
 | 0294 | A voxel preset's own seed can die out, and no gate, report or check looks past frame 30 | [Plan 0261](plans/done/0261-the-report-sees-a-world-empty-out.md). A `late` reading; Phase 3 owed. **Closed 2026-10-11** |
 | 0295 | A solid voxel lights only itself, so a glowing structure fakes its light with ambient and bloom | [Plan 0263](plans/done/0263-solid-voxels-light-each-other.md). `bounce`; Phase 3 owed. **Closed 2026-10-11** |
+| 0267 | The conductor's `Remove-Item` deletion bound was never asked of the real CLI | Obsolete: `tools/conductor/` deleted by [Plan 0265](plans/0265-the-orchestrator-replaces-the-conductor.md) Phase 6 (ADR-0273). **Retired 2026-12-06** |
 <!-- roster:end -->
 
 ---
@@ -17551,3 +17553,21 @@ content work only. Nothing here asks for the engine.
   `present: rules\s+= \["pyroclastic", "coral"\] in: presets/voxel_neon.toml`
 - **Verified 2026-10-11** — `present: rules\s+= \["pyroclastic", "coral"\] in: presets/voxel_ice.toml`
 - **Moved to the archive 2026-10-11 on promotion**, when [Plan 0264](plans/0264-voxel-neon-and-ice-become-their-own-worlds.md) was approved.
+
+## 0267 — the conductor's `Remove-Item` deletion bound was never asked of the real CLI
+
+[Plan 0208](plans/done/0208-the-conductors-safety-claims-get-their-evidence.md) put the allowlist's
+refusals on a recorded transcript (ADR-0233), and the probe ran on Linux. The PowerShell tool exists
+only on Windows, so every `Remove-Item` deny rule, including `PowerShell(Remove-Item *$*)` and the
+quoted-absolute-path twins added at the close, rests on the `decide` model rather than on what the
+CLI did. The shape the plan named, `Remove-Item -Recurse $env:USERPROFILE\WORK`, is one of them.
+`node tools/conductor/spike/matcher-probe.mjs` on a Windows box answers it, and the verdicts go in
+the `spike/README.md` table beside the Linux ones.
+
+- **Raised:** 2026-09-27 by `architect`, filing Plan 0208's close review finding 0 (minor), also
+  recorded in ADR-0233's Outcome. **Owner if taken:** `human` (a Windows run of the probe) then
+  `dev` (moving the cases onto the table).
+- **Verified 2026-09-27** — the rule exists and the table says it was not asked:
+  `present: PowerShell\(Remove-Item \*\$\*\) in: tools/conductor/settings.conductor.json`
+- **Verified 2026-09-27** — `present: Remove-Item -Recurse .*not asked in: tools/conductor/spike/README.md`
+- **Moved to the archive 2026-12-06, retired as obsolete** ([ADR-0206](adrs/0206-a-promoted-backlog-entry-leaves-the-live-file.md)): its subject was deleted. [Plan 0265](plans/0265-the-orchestrator-replaces-the-conductor.md) Phase 6 removed `tools/conductor/`, the allowlist and the probe with it, because [ADR-0273](adrs/0273-an-orchestrator-session-runs-approved-plans-and-the-agent-harness-lives-outside-the-repository.md) replaced the conductor with the orchestrator session. No rule is left for a Windows run to ask about, and both probes above now fail by construction.
