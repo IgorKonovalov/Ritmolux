@@ -46,7 +46,7 @@ Everything below uses Arch package names. `libpulse`, `pkgconf`, `wayland`, `lib
 ```sh
 sudo pacman -S --needed rustup vulkan-swrast vulkan-tools \
   cargo-nextest cargo-release cargo-deny uv \
-  libpulse pkgconf wayland libxkbcommon ffmpeg nodejs npm python
+  libpulse pkgconf wayland libxkbcommon ffmpeg nodejs npm python xorg-server-xvfb
 rustup show                          # inside the checkout: installs the toolchain rust-toolchain.toml pins
 git config core.hooksPath .githooks  # the pre-push gate, opt-in per clone
 npm --prefix studio ci               # the studio's dependencies, which the hook's studio step needs
@@ -56,7 +56,9 @@ cargo build
 `vulkan-swrast` is lavapipe, the software Vulkan rasterizer the adapter-agnostic tests run on
 ([ADR-0242](adrs/0242-the-software-reference-rasterizer-is-lavapipe-and-a-warp-claim-is-re-measured.md)).
 `vulkaninfo --summary` should list it as `llvmpipe` beside the hardware GPUs. `uv` provides the older
-CPython that the diffusion sidecar's pinned torch needs. Desktop audio reaches the standalone through
+CPython that the diffusion sidecar's pinned torch needs. `xorg-server-xvfb` gives `xvfb-run`, a
+virtual X display: the studio's `ui-shots` walk runs under it with no window on the desktop
+(`env -u WAYLAND_DISPLAY xvfb-run -a npm --prefix studio run ui-shots`). Desktop audio reaches the standalone through
 PulseAudio's monitor source, which PipeWire serves via `pipewire-pulse`
 ([ADR-0131](adrs/0131-the-linux-standalone-captures-through-pulseaudios-simple-api.md)).
 
