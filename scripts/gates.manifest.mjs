@@ -1,11 +1,10 @@
 // The Node gate roster: one ordered list of `node scripts/…` invocations, each naming the carriers
 // that run it (ADR-0217).
 //
-// Three carriers run this roster — `.githooks/pre-push`, CI's `links` job and `defaultGate()` in
-// `tools/conductor/lib/gate.mjs` — and they were three hand-maintained copies of one list, so the
-// third fell behind twice. This file is the list. The conductor imports its `conductor` projection
-// as data, so that carrier cannot drift at all; `scripts/check-gate-carriers.mjs` reads the other
-// two out of their own files and asserts each equals its projection, in order.
+// Two carriers run this roster against a checkout — `.githooks/pre-push` and CI's `links` job — and
+// hand-maintained copies of one list fell behind twice. This file is the list;
+// `scripts/check-gate-carriers.mjs` reads both carriers out of their own files and asserts each
+// equals its projection, in order.
 //
 // THE ORDER IS THE HOOK'S, which is the canonical one. A carrier's invocations must appear in its
 // file in the relative order they appear here; what sits between them — a cargo step, a `uses:`, a
@@ -22,21 +21,20 @@
 // mistake.
 //
 // NODE GATES ONLY. `fmt`, `clippy`, `nextest`, `cargo doc`, the studio's three and the sd-filter
-// suite differ between carriers for reasons that are decisions rather than drift (ADR-0217 Neutral),
-// and the conductor's own `node --test tools/conductor/test/*.test.mjs` is not under `scripts/`.
+// suite differ between carriers for reasons that are decisions rather than drift (ADR-0217 Neutral).
 //
 // WHAT A CARRIER ATTACHES TO AN INVOCATION IS NOT RECORDED AND NOT CHECKED. CI guards `--remote`
 // with an `if:` for a push to `main`; that condition is prose here and nothing enforces it, so a
 // green checker says the invocations and their order agree and says nothing more.
 
 /**
- * `hook` is `.githooks/pre-push`, `ci` the `links` job in `.github/workflows/ci.yml`, `conductor`
- * `defaultGate()`, and `pages` the built-site job in `.github/workflows/pages.yml`.
+ * `hook` is `.githooks/pre-push`, `ci` the `links` job in `.github/workflows/ci.yml`, and `pages`
+ * the built-site job in `.github/workflows/pages.yml`.
  */
-export const CARRIERS = ["hook", "ci", "conductor", "pages"];
+export const CARRIERS = ["hook", "ci", "pages"];
 
-/** The three carriers that run against a checkout rather than against a built site. */
-const CHECKOUT = ["hook", "ci", "conductor"];
+/** The two carriers that run against a checkout rather than against a built site. */
+const CHECKOUT = ["hook", "ci"];
 
 /**
  * The roster, in the hook's order. Each entry is `{ script, args, carriers }`, and its invocation is
@@ -54,7 +52,7 @@ export const GATES = [
   { script: "check-reader-prose.mjs", args: [], carriers: CHECKOUT },
   // The offline reading needs a tag in the checkout; CI's is shallow and carries none, so it runs
   // the self-test and asks origin instead. Three entries, three carrier sets (ADR-0203).
-  { script: "check-release-tag.mjs", args: [], carriers: ["hook", "conductor"] },
+  { script: "check-release-tag.mjs", args: [], carriers: ["hook"] },
   { script: "check-release-tag.mjs", args: ["--self-test"], carriers: CHECKOUT },
   { script: "check-release-tag.mjs", args: ["--remote"], carriers: ["ci"] },
   // The release count needs a release's assets, which only a release run has, so the roster runs

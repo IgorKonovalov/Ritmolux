@@ -310,7 +310,7 @@ It stops at the first failure and names the step that failed:
 | Format | `cargo fmt --all --check` (only when the push moved a Rust-relevant path — below) |
 | Lint | `cargo clippy --workspace --all-targets -- -D warnings` (same condition) |
 | Rustdoc | `cargo doc --workspace --no-deps` under `RUSTDOCFLAGS=-D warnings` (same condition) |
-| Tests | `cargo nextest run --workspace -P fast` (same condition, narrowed, and served from the suite ledger when it can be — below) |
+| Tests | `cargo nextest run --workspace -P fast` (same condition, narrowed) |
 
 **Everything above the cargo steps runs on every push; the four cargo steps do not**
 ([ADR-0237](adrs/0237-the-hook-runs-cargo-only-when-the-push-moved-rust-and-serves-the-rest-from-the-ledger.md)).
@@ -335,23 +335,7 @@ pre-push: running the cargo steps: push-scope: f2bf1dd..60f4c28 touches Cargo.lo
 remote (there is no range to compare against), an empty or unparseable stdin, a push of nothing but
 deletions, a shallow clone, a sha this clone does not hold, or the hook run by hand from a terminal.
 **A new tag is a new ref too**, so a push carrying a release tag — every close push made with
-`git push --follow-tags` — runs the cargo steps even when the branch beside it moved no Rust; the
-test step can still be served from the ledger.
-
-**The test step is served instead of run when the suite ledger already proves the tree.** Before it,
-`node tools/conductor/suite-record.mjs` asks the ledger
-([ADR-0207](adrs/0207-a-suite-run-the-conductor-observed-green-is-not-run-again-on-the-same-tree.md))
-whether this worktree's tree, clean, has a green `cargo nextest run --workspace`. Who wrote the
-record does not matter — a conductor gate, a review session, or your own full suite run through
-`tools/conductor/with-lock.mjs` — and the line names it:
-
-```
-pre-push: serving cargo nextest run -P fast from the suite ledger: tree <tree> is green in the suite ledger, run by <writer> at <time>: <nextest summary>
-```
-
-A dirty worktree, a tree whose only record is a `-P fast` run, and a tree whose newest full run was
-red all run the step, after a line saying why the ledger did not serve it. So the saving lands on a tip a full suite already
-proved — `main` after a conductor fast-forward — and not on every intermediate commit.
+`git push --follow-tags` — runs the cargo steps even when the branch beside it moved no Rust.
 
 **The path list is a judgement, and it will be wrong once**: some build input nobody listed will let
 a push skip a suite that would have gone red. CI runs every step unconditionally and is what catches
@@ -363,10 +347,7 @@ checked by `node scripts/push-scope.mjs --self-test`.
 ordinary, so those four steps print a notice naming what is missing and the
 command that would make them run, and the push continues
 ([ADR-0016](adrs/0016-gpu-tests-opt-in-ci-scope.md)). CI runs all four
-unconditionally and is the backstop under both; so does the conductor's gate,
-which since
-[ADR-0218](adrs/0218-a-lane-makes-its-plans-preconditions-true-and-a-skipped-check-says-so.md)
-reports each skip the same way instead of dropping the step in silence.
+unconditionally and is the backstop under both.
 
 The Node steps come first because they are the cheapest (tens of milliseconds
 between them): every relative markdown link in the repo must resolve, every row
@@ -389,7 +370,7 @@ every `.ru.md` translation must open with the `translated-from: <sha>` stamp
 naming the commit its source was translated from
 ([ADR-0185](adrs/0185-the-docs-translate-a-slice-and-a-stamp-makes-staleness-visible.md)),
 and this table's own Node steps must equal the ordered roster in
-`scripts/gates.manifest.mjs`, as must CI's `links` job and the conductor's gate
+`scripts/gates.manifest.mjs`, as must CI's `links` job
 ([ADR-0217](adrs/0217-the-node-gate-roster-is-one-manifest-and-a-checker-holds-every-carrier-to-it.md)) —
 so a gate added to one carrier and not the others is red here, at the push.
 The four that could go green on a rule that had quietly stopped working — a roster
@@ -415,7 +396,7 @@ skip and are not bypassable.
 
 ### What it costs
 
-**What a push costs depends on which of the three shapes above it takes.** Measured on 2026-09-22,
+**What a push costs depends on whether it moved Rust.** Measured on 2026-09-22,
 one run each, the whole hook driven with a real ref line on stdin, on the Windows reference machine
 (AMD Radeon integrated, DX12), in a worktree whose `target/` was already built and which had no
 `studio/node_modules` — so the studio's three steps skipped, and add their 15.2 s wherever they run:
@@ -423,10 +404,9 @@ one run each, the whole hook driven with a real ref line on stdin, on the Window
 | Push | Wall time | What ran |
 |------|----------:|----------|
 | A range touching no Rust-relevant path | **8.2 s** | the Node roster and the Python suite; every cargo step skipped |
-| A Rust range whose tree has a full-suite record | **12.1 s** | the same, plus `fmt`, `clippy` and `rustdoc` with nothing to rebuild, and the ledger lookup; the test step served. The record was seeded into a scratch ledger for the reading, since no tree of the measuring lane had a real one |
-| A Rust range whose tree has no record | **557.2 s** | everything; the test step alone took 544.8 s, 1695 tests passed and 86 skipped |
+| A Rust range | **557.2 s** | everything; the test step alone took 544.8 s, 1695 tests passed and 86 skipped |
 
-**The test step is the whole difference between the last two rows.** On 2026-09-14 an earlier
+**The test step is nearly all of the second row.** On 2026-09-14 an earlier
 ~410 s reading of it on the same machine was about 165 s idle, and the reason is still true:
 every test that asserts on wall-clock time runs **alone**: nextest waits for the running tests to
 drain, runs it, and starts nothing beside it. So you will see the run pause on those tests.
@@ -567,70 +547,16 @@ Remove-Item -Recurse -Force target\debug\incremental      # PowerShell
 That costs one non-incremental rebuild of the workspace crates on the next build, and nothing else:
 dependencies are never built incrementally, and no output outside that directory depends on it.
 
-## Running approved plans under the conductor
+## Running approved plans
 
-`tools/conductor/` runs approved plans to a merged `main` with nobody at the keyboard. It works in up
-to two worktree lanes, and each plan gets separate headless `claude -p` sessions: its implementer
-runs, then a review that also closes the plan, then a fast-forward of `main` and removal of the lane
-([ADR-0205](adrs/0205-an-approved-plan-runs-under-a-conductor-and-every-judgement-it-cannot-make-parks-the-plan.md)).
-It never pushes. Anything it cannot decide — a `human` phase, a red gate, a review still failing
-after two fix rounds, a spend cap — **parks** the plan and moves on to the next one.
-
-```sh
-node tools/conductor/conductor.mjs check          # local.json, the CLI version, the queue
-node tools/conductor/conductor.mjs run            # both lanes, until the queue is merged or parked
-node tools/conductor/conductor.mjs status         # what each lane is doing, and every park
-```
-
-**Before the first run:**
-
-- **Spend caps.** Write `tools/conductor/local.json` with your per-step caps. It is gitignored, and
-  the conductor refuses to start without it.
-- **The main checkout.** Keep it clean while a run is live: a fast-forward refuses a dirty one.
-
-**What changes for a plan it runs:**
-
-- **The approval is the go.** The plan's `Status: approved` is the only approval it needs.
-- **The review is a separate process.** A fresh session, handed the plan and the lane and nothing an
-  implementer wrote, performs the close review.
-- **The review is committed.** It lands in the plan's `## Close review` section.
-
-Every other seam stays exactly as the skills describe it.
-
-**Watch it from the terminal that started it.** `run` prints one line per milestone as it happens: a
-step starting and ending with its duration, spend and turn count, each commit that lands in the
-worktree, each phase whose log row flips to done, each test and gate command with its counts and lock
-wait, the 5-hour and 7-day usage readings, and every command a permission rule denied. The same lines
-go to `tools/conductor/state/live.log`, under one header per run, for a run you did not watch.
-
-**Next morning, read `tools/conductor/digest.md`.** It is the current state in two sections and
-nothing else
-([ADR-0214](adrs/0214-the-digest-is-a-current-state-page-and-history-is-regenerated-on-demand.md)).
-**Needs you** comes first and is the whole worklist: each park with its age, the worktree it holds —
-or the branch `resume` reopens it from, when you have already removed that worktree — the usage
-reading its session ended on and its resume command; each lane stopped at the worktree cap; each lane
-still on disk after a merge; and every merge's still-open findings with their `file:line`. A park the
-repository itself shows as finished closes that section under **Already settled, clear the record**,
-counted apart from the live ones, so a plan you closed by hand is never repeated at you as work.
-**Now** follows: per lane, the plan, the step and how long it has been in it, and what it has spent.
-A first section that says it found nothing means nothing is waiting on you.
-
-**What last night produced is one command away:** `node tools/conductor/conductor.mjs digest
---history` writes `digest-history.md` beside it, newest run first, each run with its own closed
-plans, its failures and its Totals — the usage windows at run start and run end, and gate minutes
-split into the full workspace suite and everything else, with the count of suite runs skipped because
-the conductor had already seen that exact tree pass
-([ADR-0207](adrs/0207-a-suite-run-the-conductor-observed-green-is-not-run-again-on-the-same-tree.md)).
-Nothing writes that file until you ask for it, and a closed plan's own committed `## Close review`
-carries its review either way.
-
-The operator guide — every command, what to do about each kind of park, and how to verify a new CLI
-version — is [`tools/conductor/README.md`](../tools/conductor/README.md). Its tests need no network
-and spend nothing:
-
-```sh
-node --test "tools/conductor/test/*.test.mjs"
-```
+An approved plan runs from the owner's interactive session: an orchestrator starts one implementer
+agent per plan in its own worktree lane under `.claude/worktrees/`, routes every question a lane
+cannot answer back to the owner, has a fresh agent review and close the plan, and fast-forwards
+`main` ([ADR-0273](adrs/0273-an-orchestrator-session-runs-approved-plans-and-the-agent-harness-lives-outside-the-repository.md)).
+Nothing pushes but the owner. Every build and test in a lane runs under the machine's caps: three
+build slots, a memory-capped scope and one GPU lock. The agent harness that does this is not part
+of this repository; `CLAUDE.md` and `.claude/` are ignored here, and a clone without them builds,
+tests and pushes exactly as described above.
 
 ## What else there is to read
 

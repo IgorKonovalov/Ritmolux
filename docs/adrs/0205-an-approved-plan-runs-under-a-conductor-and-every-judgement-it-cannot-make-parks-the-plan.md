@@ -1,6 +1,6 @@
 # ADR-0205 — An approved plan runs under a conductor, and every judgement it cannot make parks the plan
 
-> **Status:** accepted 2026-09-14 (Plan 0187), with an Outcome
+> **Status:** accepted 2026-09-14 (Plan 0187), with an Outcome — **superseded by [0273](0273-an-orchestrator-session-runs-approved-plans-and-the-agent-harness-lives-outside-the-repository.md)** (2026-12-06)
 > **Date:** 2026-09-14
 > **Related plan(s):** [0187](../plans/done/0187-the-conductor-runs-the-lanes.md)
 > **Supersedes in part:** [0188](0188-the-two-implementer-lanes-hand-off-automatically.md) (its

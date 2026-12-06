@@ -1,6 +1,6 @@
 # ADR-0210 — A `.claude/` repair is the owner's, and a session that needs one parks with the edit
 
-> **Status:** accepted 2026-09-16
+> **Status:** accepted 2026-09-16 — **superseded by [0273](0273-an-orchestrator-session-runs-approved-plans-and-the-agent-harness-lives-outside-the-repository.md)** (2026-12-06)
 > **Date:** 2026-09-16
 > **Related plan(s):** [0190](../plans/done/0190-the-conductor-survives-a-run-nobody-is-watching.md) (Phase 8 stop gate)
 > **Supersedes in part:** [0209](0209-a-conductor-close-repairs-the-prose-and-comments-its-findings-name.md)

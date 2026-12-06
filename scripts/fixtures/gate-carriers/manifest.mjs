@@ -9,7 +9,7 @@
 // The scripts it names do not exist and must not: this tree is parsed, never run.
 
 export const GATES = [
-  { script: "fixture-one.mjs", args: [], carriers: ["hook", "ci", "conductor"] },
+  { script: "fixture-one.mjs", args: [], carriers: ["hook", "ci"] },
   { script: "fixture-two.mjs", args: [], carriers: ["hook", "ci"] },
   { script: "fixture-three.mjs", args: ["--self-test"], carriers: ["hook", "ci"] },
 ];

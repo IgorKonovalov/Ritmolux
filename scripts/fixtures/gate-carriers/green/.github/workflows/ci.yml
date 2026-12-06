@@ -23,7 +23,7 @@ jobs:
       - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: node scripts/fixture-three.mjs --self-test
       - uses: actions/setup-node@v4
-      - run: node --test "tools/conductor/test/*.test.mjs"
+      - run: node --test "tools/example/test/*.test.mjs"
       - run: python tools/sd-filter/test_sd_filter.py
 
   studio:

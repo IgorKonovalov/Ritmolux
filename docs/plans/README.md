@@ -44,9 +44,9 @@ place. The plan file carries the real link.
 | [0214](0214-the-linux-arm-reports-back.md) | The Linux arm reports back | approved | human, dev | The readings 0120 cannot take: the `ubuntu-latest` arm's six steps and the adapter it resolves, a dispatch dry run's six artifacts, the tarball on the box. Three of four are `human`. Unblocked: 0120 closed 2026-09-22. |
 | [0133](0133-the-engine-drives-the-lights.md) | The engine drives the lights | approved | dev, human | ADR-0145 + 0174 (proposed): Art-Net. Phases 1-3 landed on its branch. **Postponed 2026-09-18, off the queue: Phase 9 is the rig and its date is unknown.** Phases 4-8 need no rig. |
 | [0246](0246-the-rig-session-measures-the-wave-modes-and-judges-the-fourth-gate.md) | The rig session measures the wave modes and judges the fourth gate | approved | human, dev | 0202's Phases 4-7. Not queued until the owner has the Windows rig; commit Phase 1's eight rows on main, then queue. |
-| [0243](0243-the-full-suite-gets-faster.md) | The full suite gets faster | approved | dev | Human-started, not conductor. Measures llvmpipe thread caps, batch size, priority; applies only what beats baseline 3 of 3. |
-| [0264](0264-voxel-neon-and-ice-become-their-own-worlds.md) | Voxel Neon and Ice become their own worlds | approved | human | Backlog 0297. Content only, all phases `human`: the owner starts `/preset-author` with the brief. Not for the conductor. |
-| [0265](0265-the-orchestrator-replaces-the-conductor.md) | The orchestrator replaces the conductor | approved | dev, human | ADR-0273. Human-started. Harness moves to the private LLM_Skills repo; conductor deleted only after Phase 5's shake-down. |
+| [0243](0243-the-full-suite-gets-faster.md) | The full suite gets faster | approved | dev | Runs alone on a quiet machine. Measures llvmpipe thread caps, batch size, priority; applies only what beats baseline 3 of 3. |
+| [0264](0264-voxel-neon-and-ice-become-their-own-worlds.md) | Voxel Neon and Ice become their own worlds | approved | human | Backlog 0297. Content only, all phases `human`: the owner starts `/preset-author` with the brief. |
+| [0265](0265-the-orchestrator-replaces-the-conductor.md) | The orchestrator replaces the conductor | in-progress | dev, human | ADR-0273. Human-started. Harness in the private LLM_Skills repo; Phase 5 shake-down done (0266); Phase 6 retires the conductor. |
 <!-- roster:end -->
 
 ~~**Added 2026-09-14 - [0170], [0171], [0172] and [0173] are approved, and they run as two
@@ -1134,10 +1134,10 @@ Later, unordered: better tempo tracking, preset sharing/library, signed installe
   `in-progress` → `done` (then `git mv` to `done/` and drop from this roster). Review
   happens at plan end, in a fresh `/architect` session — not by the session that wrote
   the code.
-- **Conductor-run plans:** an `approved` plan listed in `tools/conductor/queue.json` runs under the
-  conductor (ADR-0205): its approval is the go, each same-owner run and the review-and-close are
-  separate headless sessions, a `human` phase or any judgement it cannot make parks the plan, the
-  close review is committed as the plan's `## Close review` section, and nothing is pushed.
+- **Orchestrated plans:** an `approved` plan runs from an orchestrator session (ADR-0273): a fresh
+  readiness read at approval, its approval is the go, one implementer agent per owner's run in a
+  worktree lane, questions batched to the owner, a fresh agent's review and close, a fast-forward
+  of `main` and a tag. Nothing is pushed but by the owner.
 
 [0100]: done/0100-the-engine-speaks-milkdrop.md
 [0101]: done/0101-the-engine-renders-a-music-video.md

@@ -7,10 +7,7 @@
 # THE CARGO STEPS ARE CONDITIONAL; NOTHING ELSE IS (ADR-0237). The Node roster,
 # the sd-filter suite and the studio's three run on every push. fmt, clippy,
 # rustdoc and nextest run only when a pushed range touches a path listed in
-# scripts/push-scope.manifest.mjs, and nextest is then SERVED rather than run
-# when the suite ledger holds a green `cargo nextest run --workspace` for this
-# exact, clean tree (tools/conductor/suite-record.mjs). A skip and a serve each
-# print one line saying why. Whatever the hook cannot read - an empty or
+# scripts/push-scope.manifest.mjs. A skip prints one line saying why. Whatever the hook cannot read - an empty or
 # unparseable stdin, a ref new on the remote, a shallow clone, a sha this clone
 # lacks, a run by hand from a terminal - runs all four. A red still refuses the
 # push; CI runs every step unconditionally and is what catches a build input
@@ -275,11 +272,11 @@ echo "pre-push: running the fast subset (doc links, backlog claims, comment hygi
 # the line is the escape and a marker with no reason is itself a finding.
 #
 # The roster's own gate closes the block (ADR-0217), and its subject is this file
-# rather than a document: the list above is one of THREE copies - the hook, CI's
-# `links` job and the conductor's `defaultGate()` - and nothing held them equal,
-# so the third fell behind twice. scripts/gates.manifest.mjs is now the roster,
-# the conductor imports it, and this gate asserts that the `run_step` lines above
-# and CI's `run:` lines are its projection for each of them, in order. Cheapest
+# rather than a document: the list above is one of two copies - the hook and CI's
+# `links` job - and when nothing held the copies equal, one fell behind twice.
+# scripts/gates.manifest.mjs is the roster, and this gate asserts that the
+# `run_step` lines above and CI's `run:` lines are its projection for each, in
+# order. Cheapest
 # cost class here: two file reads and a regex scan of each. It is invoked twice
 # for the index-row reason - `--self-test` seeds a gate missing from a carrier, a
 # gate a carrier runs that the roster does not, and a gate in the wrong position,
@@ -400,21 +397,8 @@ run_step "cargo doc --workspace --no-deps (RUSTDOCFLAGS=-D warnings)" env "RUSTD
 # copy that goes stale when the profile changes, which is exactly what happened
 # to the "9 binaries skipped" this comment used to quote. Since ADR-0157 the
 # skip is partly per TEST rather than per binary, so read nextest's own line.
-#
-# The step is served, not run, when the suite ledger holds a green `cargo nextest run --workspace`
-# for this exact tree (ADR-0237): the full suite is a superset of `-P fast`, and the ledger records a
-# run only on a tree that was clean when it started and when it ended. A green served line - the
-# `-P fast` a ledger record served in the full suite's place on this exact tree (ADR-0261) - serves the
-# step too, since it is this step's own run. A dirty worktree, a tree with only a hand `-P fast` run,
-# or a red newest record runs the step. suite-record.mjs answers exit 0 only for a record, so a
-# missing node or a crash there runs the step too.
-if command -v node >/dev/null 2>&1 && suite_record=$(node tools/conductor/suite-record.mjs); then
-    echo "pre-push: serving cargo nextest run -P fast from the suite ledger: $suite_record"
-else
-    [ -n "${suite_record:-}" ] && echo "pre-push: no ledger record serves the tests: $suite_record"
-    echo "pre-push: deferring most of the GPU-heavy suites via profile.fast, minus the preset sample (CI runs the rest)"
-    run_step "cargo nextest run -P fast" cargo nextest run --workspace -P fast
-fi
+echo "pre-push: deferring most of the GPU-heavy suites via profile.fast, minus the preset sample (CI runs the rest)"
+run_step "cargo nextest run -P fast" cargo nextest run --workspace -P fast
 
 echo ""
 echo "pre-push: OK"

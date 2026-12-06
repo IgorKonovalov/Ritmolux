@@ -58,8 +58,7 @@ roster above, which is ordered by cost and reorders without telling anyone.
   docs/configuration.md, with `settings-allow: <why>` on the line as the escape;
 - check-gate-carriers.mjs asserts that .githooks/pre-push and the CI `links` job each run the ordered
   roster held in scripts/gates.manifest.mjs, in that order - the manifest being DATA rather than a
-  gate, and the one the conductor's defaultGate() imports, so that third carrier cannot drift at all
-  (ADR-0217).
+  gate (ADR-0217).
 
 scripts/fixtures/ holds their seeded bite checks.
 

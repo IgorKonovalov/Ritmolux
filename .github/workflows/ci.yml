@@ -409,26 +409,12 @@ jobs:
       # order, and `.githooks/pre-push`'s are its projection for the hook. How many
       # there are is deliberately not written down here - a count in the one comment
       # whose subject is a roster that drifts is the copy that drifts next, and the
-      # gate below is what holds the list rather than a number. The third carrier,
-      # the conductor's `defaultGate()`, imports the manifest and so cannot drift
-      # at all - it is the one that fell behind twice while the two file-backed
-      # ones were kept in step by hand. It asserts invocations and ORDER and never
+      # gate below is what holds the list rather than a number. It asserts invocations and ORDER and never
       # an `if:` condition: the `--remote` step above is guarded and this gate sees
       # only the invocation. --self-test seeds the three drift shapes, one of them
       # a gate in the wrong position, which is what a set comparison calls clean.
       - run: node scripts/check-gate-carriers.mjs
       - run: node scripts/check-gate-carriers.mjs --self-test
-      # The conductor's own suite (ADR-0205): the queue and plan readers, the lane
-      # state machine against throwaway git repositories, the digest, the operator
-      # commands, the two PreToolUse hooks' bite checks and the machine-wide lock.
-      # It belongs here for the reason the gates above do - cheap, platform-free,
-      # no GPU - and because a fake CLI stands in for claude, it spends nothing and
-      # needs no network. A glob, not a directory: `node --test <dir>` is not
-      # read as a test-file pattern on every Node release.
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - run: node --test "tools/conductor/test/*.test.mjs"
       # And the diffusion filter's own suite (Plan 0106 Phase 7c). It belongs in
       # this job rather than in the `check` matrix for the same reasons the three
       # gates above do: it is cheap, platform-independent, needs no GPU, no

@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 // Assert that every carrier of the Node gate roster runs the manifest's projection for it, in order.
 //
-// `scripts/gates.manifest.mjs` is the roster (ADR-0217). `tools/conductor/lib/gate.mjs` imports it,
-// so that carrier cannot drift at all. The other two write their own invocations in their own
-// languages — `.githooks/pre-push` in POSIX sh, CI's `links` job in YAML — and this is what holds
+// `scripts/gates.manifest.mjs` is the roster (ADR-0217). The two checkout carriers write their own
+// invocations in their own languages — `.githooks/pre-push` in POSIX sh, CI's `links` job in YAML — and this is what holds
 // them to the list. A gate added to the hook and not to CI is red here at the push.
 //
 // Usage:  node scripts/check-gate-carriers.mjs [root] [--roster <manifest.mjs>]
@@ -263,7 +262,6 @@ console.error(
     "\n" +
     `    hook        ${CARRIER_FILES.hook}\n` +
     `    ci          ${CARRIER_FILES.ci}, the \`${CI_JOB}\` job\n` +
-    "    conductor   tools/conductor/lib/gate.mjs, which imports the manifest\n" +
     "    pages       .github/workflows/pages.yml, for the gates that need a built site\n" +
     "\n" +
     "Adding a gate means one manifest entry naming its carriers, plus the invocation in each\n" +

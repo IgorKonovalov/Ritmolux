@@ -31,10 +31,10 @@
 // concluded anything else is the reading.
 //
 // NOT A PRE-PUSH OR CI GATE, and not in scripts/gates.manifest.mjs: it needs the network and its answer
-// changes without a commit, which is why ADR-0033 keeps `cargo deny` out of the hook too. The
-// conductor's close imports `readUpstream`; a human-started close runs this by hand.
+// changes without a commit, which is why ADR-0033 keeps `cargo deny` out of the hook too. A close
+// runs it by hand before its merge.
 //
-// RLX_GH names the `gh` to run, for the self-test and the conductor's suite: a path ending in `.mjs`
+// RLX_GH names the `gh` to run, for the self-test: a path ending in `.mjs`
 // or `.js` runs under this Node, anything else is spawned as it is.
 
 import { execFileSync, spawnSync } from "node:child_process";

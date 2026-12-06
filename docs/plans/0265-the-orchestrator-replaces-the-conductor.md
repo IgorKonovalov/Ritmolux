@@ -308,11 +308,30 @@ flowchart LR
 | 1 — The non-negotiables become a public document | dev | done | 26ce6229 |
 | 2 — The harness moves to LLM_Skills | dev | done | 976d42e4; LLM_Skills c29cda5, c152a5b, 4edc6ae |
 | 3 — The machine is guarded: lane scripts and hooks | dev | done | LLM_Skills cc959fd |
-| 4 — The orchestrate skill, and the lanes lose the conductor | dev | done | committed with this row; LLM_Skills c742c49 |
-| 5 — Shake-down | human | not started | |
-| 6 — The conductor retires | dev | not started | |
+| 4 — The orchestrate skill, and the lanes lose the conductor | dev | done | b40280f5; LLM_Skills c742c49, 8d65ce8 |
+| 5 — Shake-down | human | done | Plan 0266, merged and tagged v0.178.1 by the orchestrator |
+| 6 — The conductor retires | dev | done | committed with this row |
 
 ### Notes
+
+- Phase 4, after the commit: on the owner's ask, `block-windowed-runs.js` answers `ask` rather than
+  `deny` for a windowed player or the studio, so an agent opens one only through the owner's
+  approval of the prompt (LLM_Skills 8d65ce8).
+- Phase 6: the done-when grep still prints lines, none of them code: the active plans 0214, 0243,
+  0246 and 0264, the dated sequencing notes in `docs/plans/README.md`, `docs/design-backlog.md`
+  (entry 0267 and the 0190 note), and `docs/testing.md`'s link to ADR-0261, whose file name
+  carries the word. Those are records a `dev` session does not edit.
+- Phase 6: `check-backlog-claims` is red: backlog 0267's two probes name files under
+  `tools/conductor/`. The owner ruled it an architect session's to resolve, so the pre-push gate
+  fails until then and this phase's push waits for it.
+- Phase 6: also touched, outside the file list: `scripts/gates.manifest.mjs` and
+  `scripts/check-gate-carriers.mjs` (the `conductor` carrier leaves the roster), their fixtures under
+  `scripts/fixtures/gate-carriers/`, `scripts/fixtures/push-scope/cases.json` (a case path),
+  `scripts/check-upstream-ci.mjs` (comment), `.config/nextest.toml` and `docs/testing.md` (the
+  ledger's FLAKY note), `docs/releasing.md` (where an upstream reading is reported), `.gitignore`
+  (the conductor's lines). `docs/README.md` does not exist; the root `README.md` row went instead.
+  The conductor's ignored runtime record moved to `~/Work/.harness-archive/ritmolux-conductor-runtime/`
+  rather than being deleted.
 
 - Phase 1: the done-when grep still prints three lines, all in plan records a `dev` session does not
   edit: `docs/plans/0214-the-linux-arm-reports-back.md` lines 190 and 480 (a phase's file list and
@@ -349,5 +368,19 @@ flowchart LR
   prose", because `check-system-counts.mjs` and the pre-push hook cite the written rules for it.
 
 ### Close triggers
+
+- **`presets/` touched:** no.
+- **Plan header `Closes:`** none.
+- **What shipped:** docs-chore-only in this repository (Rust edits are comment-only); the harness
+  changes live in LLM_Skills.
+- **Operator docs touched:** `docs/developing.md`, `docs/releasing.md`, `docs/testing.md`,
+  `README.md`, `scripts/README.md`, `scripts/fixtures/README.md`, new `docs/principles.md`.
+- **Backlog probes (`node scripts/check-backlog-claims.mjs`):** exit 1, entry 0267 (see Notes).
+- **Full suite:** run as its two halves through the lane scripts, on the Phase 6 tree:
+  `lane-run.sh 12 16G cargo nextest run --workspace -P fast`, exit 0, 2011 passed, 111 skipped;
+  then `lane-check.sh 12 16G golden,attractor,reaction_diffusion,background_composite,ink,reactivity,animation,sanity,distinctness`
+  (the nine binaries `-P fast` defers, under the perf lock on lavapipe), exit 0, 117 passed,
+  3 skipped, no off-baseline skip line.
+- **Outstanding `human` phases:** none.
 
 ## Followups (after this lands)

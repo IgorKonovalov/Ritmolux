@@ -38,11 +38,11 @@ code is for a person reading it by hand; no close stops on it:
 
 | Output | Exit | Where the close reports it |
 |---|---|---|
-| `upstream CI: OK - run <id> ...` | 0 | the conductor's live log |
-| `upstream CI: RED - run <id> ...; failing job(s): check (macos-latest)` | 1 | the live log, as one line naming the failing jobs, and a line in `tools/conductor/digest.md`'s **Needs you** that stays until a later close reads `main` green |
-| `upstream CI: skipped: not read (<case>) - ...` | 0 | the live log, recording that nothing was checked. The cases are no `origin`, `gh` absent, `gh` unauthenticated, no network, and no completed run |
+| `upstream CI: OK - run <id> ...` | 0 | the close's notes |
+| `upstream CI: RED - run <id> ...; failing job(s): check (macos-latest)` | 1 | the close's notes and the merge note to the owner, as one line naming the failing jobs |
+| `upstream CI: skipped: not read (<case>) - ...` | 0 | the close's notes, recording that nothing was checked. The cases are no `origin`, `gh` absent, `gh` unauthenticated, no network, and no completed run |
 
-**Why it never blocks:** the conductor never pushes, so `origin/main` moves only when you push. A
+**Why it never blocks:** no agent pushes, so `origin/main` moves only when you push. A
 close that waited on a green `origin/main` would wait on a step no session can take, and a queue of
 approved plans would stop behind it. Local closes also run ahead of `origin`, so the reading describes
 an older tree than the one being closed. The reading is a report, and acting on it is yours:

@@ -1,6 +1,6 @@
 # ADR-0273 — An orchestrator session runs approved plans, and the agent harness lives outside the repository
 
-> **Status:** proposed
+> **Status:** accepted 2026-12-06 (Plan 0265)
 > **Date:** 2026-12-06
 > **Related plan(s):** [0265](../plans/0265-the-orchestrator-replaces-the-conductor.md)
 > **Supersedes:** ADR-0205, ADR-0207, ADR-0210 (on acceptance). **Amends:** ADR-0188, ADR-0248.

@@ -1,6 +1,6 @@
 # ADR-0207 — A suite run the conductor observed green is not run again on the same tree
 
-> **Status:** accepted 2026-09-16 ([Plan 0189](../plans/done/0189-the-conductor-can-be-watched-and-stops-re-proving-a-green-tree.md))
+> **Status:** accepted 2026-09-16 ([Plan 0189](../plans/done/0189-the-conductor-can-be-watched-and-stops-re-proving-a-green-tree.md)) — **superseded by [0273](0273-an-orchestrator-session-runs-approved-plans-and-the-agent-harness-lives-outside-the-repository.md)** (2026-12-06)
 > **Date:** 2026-09-15
 > **Related plan(s):** [0189](../plans/done/0189-the-conductor-can-be-watched-and-stops-re-proving-a-green-tree.md)
 > **Amends:** [0205](0205-an-approved-plan-runs-under-a-conductor-and-every-judgement-it-cannot-make-parks-the-plan.md)

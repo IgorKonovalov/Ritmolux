@@ -143,8 +143,7 @@ threads-required = "num-test-threads"
 #
 # A test may retry once only while a live `docs/design-backlog.md` entry diagnoses it as a flake, and
 # only by `test(=exact_name)` - never a pattern, never profile-wide. It leaves this block when its
-# entry closes. A pass on the retry is still reported: nextest prints it `FLAKY`, the conductor's
-# suite ledger records the name and its digest prints it (ADR-0261). A red test with no live entry is
+# entry closes. A pass on the retry is still reported: nextest prints it `FLAKY` (ADR-0261). A red test with no live entry is
 # never retried, whatever it looks like: a retry would have passed the `Show::reload` race twice.
 #
 # No test is on the list. An entry is a `[[profile.default.overrides]]` block holding the one
