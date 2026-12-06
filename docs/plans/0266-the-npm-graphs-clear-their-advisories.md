@@ -1,6 +1,6 @@
 # 0266 — The npm graphs clear their advisories
 
-> **Status:** draft
+> **Status:** approved
 > **Created:** 2026-12-06
 > **Owner skill(s):** dev, studio-builder, human
 > **Related ADRs:** [ADR-0244](../adrs/0244-the-npm-graphs-are-gated-like-the-cargo-graph-and-an-install-script-runs-by-name.md) (the gate and its lines, unchanged)
