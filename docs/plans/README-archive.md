@@ -19,6 +19,7 @@ hand-edited.
 <!-- toc:begin depth=3 -->
 - [Closed earlier (index bullets)](#closed-earlier-index-bullets)
 - [Recently closed (full entries)](#recently-closed-full-entries)
+  - [0265 - The orchestrator replaces the conductor](#0265---the-orchestrator-replaces-the-conductor)
   - [0266 - The npm graphs clear their advisories](#0266---the-npm-graphs-clear-their-advisories)
   - [0263 - Solid voxels light each other](#0263---solid-voxels-light-each-other)
   - [0261 - The report sees a world empty out](#0261---the-report-sees-a-world-empty-out)
@@ -272,6 +273,7 @@ hand-edited.
   - [0002 — Rust enforcement tooling](#0002--rust-enforcement-tooling)
   - [0001 — Core + standalone MVP, then foobar parity](#0001--core--standalone-mvp-then-foobar-parity)
 - [Prior sequencing notes (superseded)](#prior-sequencing-notes-superseded)
+  - [Moved 2026-12-06 from `README.md` - the conductor's stand-down note, falsified](#moved-2026-12-06-from-readmemd---the-conductors-stand-down-note-falsified)
   - [Moved 2026-10-01 from `README.md` — the 0204-behind-0201 note, spent](#moved-2026-10-01-from-readmemd--the-0204-behind-0201-note-spent)
   - [Moved 2026-09-26 from `README.md` — the 0223-after-0214 note, spent](#moved-2026-09-26-from-readmemd--the-0223-after-0214-note-spent)
   - [Moved 2026-09-23 from `README.md` — the 0215-runs-last note, spent](#moved-2026-09-23-from-readmemd--the-0215-runs-last-note-spent)
@@ -307,6 +309,7 @@ hand-edited.
 
 ## Closed earlier (index bullets)
 
+- [0250 - The close findings and five small asks are paid](done/0250-the-close-findings-and-five-small-asks-are-paid.md) - closed 2026-10-07. Review: **no blockers, no majors, two minors (filed 0285, 0286), three nits (two fixed).** Version: **0.168.0**. Closed 0260, 0275, 0282-0284. [Write-up](README-archive.md).
 - [0218 - The reference machine becomes Arch](done/0218-the-reference-machine-becomes-arch.md) - closed 2026-10-06, Phase 6 owed. Review: **two rounds; 1 major (fixed), 4 minors (three fixed), 1 nit (fixed).** Version: none. ADR-0243 accepted, Outcome. Filed 0284. [Write-up](README-archive.md).
 - [0239 - The swarm moves into a real camera](done/0239-the-swarm-moves-into-a-real-camera.md) - closed 2026-10-06, Phases 7-8 owed. Review: **no blockers, no majors, four minors (three fixed), one nit.** Version: **0.167.0**. ADR-0259 accepted, Outcome. [Write-up](README-archive.md).
 - [0249 - A dispatched CI job blesses the named WARP baselines](done/0249-a-dispatched-ci-job-blesses-the-named-warp-baselines.md) - closed 2026-10-06, Phase 3 owed. Review: **no blockers, no majors, two minors (one fixed), one nit (fixed).** Version: none. ADR-0264 accepted. [Write-up](README-archive.md).
@@ -532,6 +535,24 @@ hand-edited.
 - [0001 — Core + standalone MVP, then foobar parity](done/0001-core-and-standalone-mvp.md) — closed 2026-07-21. Review: no blockers; C ABI recorded in ADR-0003
 
 ## Recently closed (full entries)
+
+### [0265 - The orchestrator replaces the conductor](done/0265-the-orchestrator-replaces-the-conductor.md)
+
+- closed 2026-12-06 by a fresh architect session on `main`. Phase 1 landed in `26ce6229`, Phase 2 in
+`976d42e4` plus LLM_Skills `c29cda5`, `c152a5b`, `4edc6ae`, Phase 3 in LLM_Skills `cc959fd`, Phase 4 in
+`b40280f5` plus LLM_Skills `c742c49`, `8d65ce8`, Phase 6 in `8152697b`; Phase 5 was Plan 0266's run
+under the orchestrator (v0.178.1). **No blockers, one major, three minors.** Version: none. ADR-0273
+accepted; ADR-0205, 0207 and 0210 superseded. The full review is the plan's own `## Close review`.
+- **What landed.** `docs/principles.md` holds the non-negotiables every public file now cites; the
+harness (`CLAUDE.md`, `.claude/skills`, `hooks`, `settings.json`) lives in the private LLM_Skills
+repository and is linked in; the `orchestrate` skill with its lane scripts (build slots, memory-capped
+scopes, one GPU lock) and four machine-guard hooks; `tools/conductor/`, its pre-push and CI steps and
+`check-claude-declarations` are deleted.
+- **Major, owed by the owner.** The main checkout's `CLAUDE.md` is a real, drifted file again rather
+than the link; `link.sh --check` names it. Local and untracked, so no commit carries the repair.
+- **Close readings.** Upstream CI red on `npm-audit` only (run 47631493423 on `b40280f`), which 0266
+repairs on unpushed `main`. Translation advisory: `docs/how-it-works.ru.md` and `docs/running.ru.md`,
+neither moved by this plan. `presets/` untouched. Backlog 0267 retired in `8203bdee`.
 
 ### [0266 - The npm graphs clear their advisories](done/0266-the-npm-graphs-clear-their-advisories.md)
 
@@ -11375,6 +11396,36 @@ stays in `lmv-core`, and is out of the Miri job's scope, so the FFI pointer hand
 uncovered (its C side remains the Plan 0001 Phase-6 smoke program's job, per ADR-0003).
 
 ## Prior sequencing notes (superseded)
+
+### Moved 2026-12-06 from `README.md` - the conductor's stand-down note, falsified
+
+Falsified when [Plan 0265](done/0265-the-orchestrator-replaces-the-conductor.md) deleted the conductor on 2026-12-06.
+
+**Added 2026-09-16, at [0180]'s close - the conductor's stand-down is lifted and the first
+unwatched run is the owner's call.** [0180] has landed, which is the condition the 2026-09-15 note
+set; that note is [in the archive](README-archive.md). What it leaves standing:
+
+- **The conductor may run again.** [0191]'s served tier and [0190]'s run-survival work are on `main`
+  and inert until a run uses them, so the first plan the conductor takes is also the first
+  measurement of either - and ADR-0211's `Outcome` is owed by it.
+- **Lane b stays retired as a question**, not deferred: [0189] measured the serialized suite fraction
+  and a second lane buys nothing while single-lane runs still park on their own infrastructure.
+  `queue.json` keeps its empty `b` lane, so re-opening costs nothing.
+- ~~**[0142] is next in the engine lane and needs a human**, which is the one thing the conductor
+  cannot supply: its Phase 4 is a rig session against `foo_vis_milk2`, and that session now also owes
+  ADR-0199's unit-scale mode-0 capture and the "does the reference seam?" reading.~~ — **spent
+  2026-09-18**, when [0142] closed. The rig session ran, and all three asks came back: the seven
+  pairs (one better, two good, one fixed, two washed, one wrong on structure), the mode-0 capture
+  (`k ~ 0.068` against mode 6's `0.158`, which does **not** support ADR-0199's inference, now its
+  `Outcome`) and the seam reading (**none in either renderer**, which closes that half of backlog
+  0215). What it leaves for the engine lane is not a rig: the two pairs still washed point at a
+  per-frame deposit against a per-second transform rate, and the plan names the `shot --render`
+  comparison that would settle it.
+
+[0189]: done/0189-the-conductor-can-be-watched-and-stops-re-proving-a-green-tree.md
+[0190]: done/0190-the-conductor-survives-a-run-nobody-is-watching.md
+[0142]: done/0142-the-milkdrop-import-earns-its-verdict.md
+[0191]: done/0191-a-green-tree-is-not-tested-four-times.md
 
 ### Moved 2026-10-01 from `README.md` — the 0204-behind-0201 note, spent
 

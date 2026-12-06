@@ -46,7 +46,6 @@ place. The plan file carries the real link.
 | [0246](0246-the-rig-session-measures-the-wave-modes-and-judges-the-fourth-gate.md) | The rig session measures the wave modes and judges the fourth gate | approved | human, dev | 0202's Phases 4-7. Not queued until the owner has the Windows rig; commit Phase 1's eight rows on main, then queue. |
 | [0243](0243-the-full-suite-gets-faster.md) | The full suite gets faster | approved | dev | Runs alone on a quiet machine. Measures llvmpipe thread caps, batch size, priority; applies only what beats baseline 3 of 3. |
 | [0264](0264-voxel-neon-and-ice-become-their-own-worlds.md) | Voxel Neon and Ice become their own worlds | approved | human | Backlog 0297. Content only, all phases `human`: the owner starts `/preset-author` with the brief. |
-| [0265](0265-the-orchestrator-replaces-the-conductor.md) | The orchestrator replaces the conductor | in-progress | dev, human | ADR-0273. Human-started. Harness in the private LLM_Skills repo; Phase 5 shake-down done (0266); Phase 6 retires the conductor. |
 <!-- roster:end -->
 
 ~~**Added 2026-09-14 - [0170], [0171], [0172] and [0173] are approved, and they run as two
@@ -270,6 +269,8 @@ waiting on someone reporting a mushy low end on a 96 kHz interface).
 
 ## Recommended execution sequence
 
+**Added 2026-12-06, at [Plan 0265](done/0265-the-orchestrator-replaces-the-conductor.md)'s close - the conductor is retired.** Approved plans run from an orchestrator session (ADR-0273), so every note below that speaks of `queue.json`, lanes `a` and `b`, `max_open_worktrees`, `adopt-close` or a plan parking is dated history, not a live rule. The 2026-09-16 note that lifted the conductor's stand-down is [in the archive](README-archive.md#prior-sequencing-notes-superseded).
+
 **Added 2026-09-23 — the queue holds three plans chosen for needing no hardware, and one arithmetic
 governs the choice.** Both lanes were stalled on `human` phases — [0207]'s Floor reading (since
 deferred) and [0224]'s Windows reading (still owed) — and nothing else was queued. [0215], [0216] and
@@ -417,32 +418,6 @@ round's shape, since most of what it decided was sequencing:
 [0201]: done/0201-the-warp-surface-stops-lying.md
 [0202]: done/0202-the-three-mechanisms-get-their-gate.md
 [0203]: done/0203-the-figure-gains-the-levers-it-was-measured-to-lack.md
-
-**Added 2026-09-16, at [0180]'s close - the conductor's stand-down is lifted and the first
-unwatched run is the owner's call.** [0180] has landed, which is the condition the 2026-09-15 note
-set; that note is [in the archive](README-archive.md). What it leaves standing:
-
-- **The conductor may run again.** [0191]'s served tier and [0190]'s run-survival work are on `main`
-  and inert until a run uses them, so the first plan the conductor takes is also the first
-  measurement of either - and ADR-0211's `Outcome` is owed by it.
-- **Lane b stays retired as a question**, not deferred: [0189] measured the serialized suite fraction
-  and a second lane buys nothing while single-lane runs still park on their own infrastructure.
-  `queue.json` keeps its empty `b` lane, so re-opening costs nothing.
-- ~~**[0142] is next in the engine lane and needs a human**, which is the one thing the conductor
-  cannot supply: its Phase 4 is a rig session against `foo_vis_milk2`, and that session now also owes
-  ADR-0199's unit-scale mode-0 capture and the "does the reference seam?" reading.~~ — **spent
-  2026-09-18**, when [0142] closed. The rig session ran, and all three asks came back: the seven
-  pairs (one better, two good, one fixed, two washed, one wrong on structure), the mode-0 capture
-  (`k ~ 0.068` against mode 6's `0.158`, which does **not** support ADR-0199's inference, now its
-  `Outcome`) and the seam reading (**none in either renderer**, which closes that half of backlog
-  0215). What it leaves for the engine lane is not a rig: the two pairs still washed point at a
-  per-frame deposit against a per-second transform rate, and the plan names the `shot --render`
-  comparison that would settle it.
-
-[0189]: done/0189-the-conductor-can-be-watched-and-stops-re-proving-a-green-tree.md
-[0190]: done/0190-the-conductor-survives-a-run-nobody-is-watching.md
-[0142]: done/0142-the-milkdrop-import-earns-its-verdict.md
-[0191]: done/0191-a-green-tree-is-not-tested-four-times.md
 
 **Added 2026-09-14 - a backlog sweep drafted [0176] through [0186] and amended all eight active
 plans; delivery and infrastructure go first, which is the user's call.** Every active plan was
@@ -1040,6 +1015,7 @@ archive first. The list keeps the 15 newest bullets; every older one moved verba
 [Closed earlier (index bullets)](README-archive.md#closed-earlier-index-bullets).
 
 <!-- roster:begin cap=320 -->
+- [0265 - The orchestrator replaces the conductor](done/0265-the-orchestrator-replaces-the-conductor.md) - closed 2026-12-06. Review: **no blockers, one major (owner's link repair), three minors (two fixed).** Version: none. ADR-0273 accepted. [Write-up](README-archive.md).
 - [0266 - The npm graphs clear their advisories](done/0266-the-npm-graphs-clear-their-advisories.md) - closed 2026-12-06. Review: **no blockers, no majors, two minors (one accepted, one filed 0298), one nit (open).** Version: **0.178.1**. [Write-up](README-archive.md).
 - [0263 - Solid voxels light each other](done/0263-solid-voxels-light-each-other.md) - closed 2026-10-11, Phase 3 owed. Review: **no blockers, no majors, one minor (fixed), one nit (fixed).** Version: **0.178.0**. Closed 0295. [Write-up](README-archive.md).
 - [0261 - The report sees a world empty out](done/0261-the-report-sees-a-world-empty-out.md) - closed 2026-10-11, Phase 3 owed. Review: **no blockers, no majors, three minors (two fixed), one nit.** Version: **0.177.0**. Closed 0294. [Write-up](README-archive.md).
@@ -1054,7 +1030,6 @@ archive first. The list keeps the 15 newest bullets; every older one moved verba
 - [0254 - The studio judges a preset set](done/0254-the-studio-judges-a-preset-set.md) - closed 2026-10-07, Phase 4 owed. Review: **two rounds; 1 major (fixed), 3 minors (all fixed), 2 nits.** Version: **0.170.0**. ADR-0267 accepted. Closed 0277. [Write-up](README-archive.md).
 - [0253 - The labyrinth shows its longest path](done/0253-the-labyrinth-shows-its-longest-path.md) - closed 2026-10-07, Phase 4 owed. Review: **no blockers, no majors, two minors (fixed), two nits (one fixed).** Version: **0.169.0**. ADR-0266 accepted, Outcome. Closed 0274. [Write-up](README-archive.md).
 - [0251 - The seam, the thumbnail GPU and the timeline are tied off](done/0251-the-seam-the-thumbnail-gpu-and-the-timeline-are-tied-off.md) - closed 2026-10-07, Phase 4 owed. Review: **no blockers, no majors, two minors (fixed), one nit.** Version: **0.168.1**. Closed 0261, 0285, 0286. [Write-up](README-archive.md).
-- [0250 - The close findings and five small asks are paid](done/0250-the-close-findings-and-five-small-asks-are-paid.md) - closed 2026-10-07. Review: **no blockers, no majors, two minors (filed 0285, 0286), three nits (two fixed).** Version: **0.168.0**. Closed 0260, 0275, 0282-0284. [Write-up](README-archive.md).
 
 <!-- roster:end -->
 

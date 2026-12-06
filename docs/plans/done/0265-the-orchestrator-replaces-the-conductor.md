@@ -1,9 +1,9 @@
 # 0265 — The orchestrator replaces the conductor
 
-> **Status:** in-progress
+> **Status:** done 2026-12-06. Phases 1-6 landed (26ce6229, 976d42e4, b40280f5, 8152697b; LLM_Skills c29cda5, c152a5b, 4edc6ae, cc959fd, c742c49, 8d65ce8); Phase 5 was Plan 0266 (v0.178.1). Mode 4: no blockers, one major (local link, owner repair), three minors. Version: none.
 > **Created:** 2026-12-06
 > **Owner skill(s):** dev, human
-> **Related ADRs:** [ADR-0273](../adrs/0273-an-orchestrator-session-runs-approved-plans-and-the-agent-harness-lives-outside-the-repository.md) (supersedes 0205, 0207, 0210; amends 0188, 0248), ADR-0182 (lanes under `.claude/worktrees/`, unchanged), ADR-0156 (the per-phase gate, unchanged), ADR-0249 (`Blocks merge: no`, unchanged)
+> **Related ADRs:** [ADR-0273](../../adrs/0273-an-orchestrator-session-runs-approved-plans-and-the-agent-harness-lives-outside-the-repository.md) (supersedes 0205, 0207, 0210; amends 0188, 0248), ADR-0182 (lanes under `.claude/worktrees/`, unchanged), ADR-0156 (the per-phase gate, unchanged), ADR-0249 (`Blocks merge: no`, unchanged)
 > **Run:** human-started, not under the conductor. Phases 2 to 4 edit the harness, which a headless session cannot (ADR-0210).
 
 ## TL;DR
@@ -382,5 +382,38 @@ flowchart LR
   (the nine binaries `-P fast` defers, under the perf lock on lavapipe), exit 0, 117 passed,
   3 skipped, no off-baseline skip line.
 - **Outstanding `human` phases:** none.
+
+## Close review
+
+Fresh architect session, 2026-12-06, on `main` at 8203bdee. **No blockers, one major, three minors.**
+Version: **none** (docs and chore in this repository; the Rust edits are comment-only).
+
+Verified against the tree: Phase 1's and Phase 6's done-when greps print only the plan records the log
+names; `git ls-files .claude CLAUDE.md` is empty; `tools/` holds only `sd-filter/`;
+`check-claude-declarations` and its fixtures are gone; `git -C ~/Work/LLM_Skills grep -i conductor --
+projects/ritmolux` prints nothing; `SKILL.md` plus `lane-rules.md` is 225 lines; the moved
+`hooks.test.mjs` passes 103 of 103; `settings.json` registers all seven hooks; ADR-0205, 0207 and 0210
+read superseded by 0273. `check-doc-links`, `check-backlog-claims`, `check-index-rows`,
+`check-translations` and `toc --check` exit 0. The full suite was not re-run at this close, on the
+owner's instruction; the log's `**Full suite:**` bullet is the record and the pre-push run is owed.
+
+- **major: the main checkout's `CLAUDE.md` is a real file again, not the link Phase 2's done-when
+  names.** `link.sh --check ritmolux ~/Work/Ritmolux` refuses on it. Its text has drifted from
+  `projects/ritmolux/CLAUDE.md` (it lacks 8d65ce8's windowed-run wording), so a session in the main
+  checkout reads a stale map. The likeliest cause is an edit tool writing through the link and
+  replacing it. Repair is the owner's, since it is local and untracked: move the file aside, run
+  `~/Work/LLM_Skills/link.sh ritmolux ~/Work/Ritmolux`. The one hunk only the stray copy carries is
+  the `tools/` tree's box drawing (`sd-filter` is the last child, so no `│` continuation lines).
+  Worth one line in LLM_Skills' guide: edit a linked file through its real path.
+- **minor: ADR-0188's and ADR-0248's index rows lacked `amended by 0273`.** Fixed at this close.
+- **minor: `docs/plans/README.md`'s execution sequence still describes queue, lanes and
+  `queue.json` as live.** This close adds a dated note that the conductor retired and moves the
+  2026-09-16 stand-down note, which this plan falsified, to the archive; the older notes are dated
+  history and stay.
+- **minor: the plan named `docs/README.md` twice for a file that does not exist.** The log records it
+  and the root `README.md` took the rows; no action.
+- Upstream CI at the close: red on `npm-audit` only (run 47631493423 on b40280f), which 0266 repairs
+  on main, not yet pushed. Translation advisory: `docs/how-it-works.ru.md` and `docs/running.ru.md`, neither moved
+  by this plan. `presets/` untouched: no curation verdict owed. No `Closes:` header.
 
 ## Followups (after this lands)
