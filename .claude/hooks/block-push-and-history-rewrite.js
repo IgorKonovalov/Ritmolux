@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-// PreToolUse hook: deny `git push`, `git reset --hard`, `git rebase`, `git commit --amend` and
-// `git filter-branch`, for every session.
+// PreToolUse hook: deny `git reset --hard`, `git rebase`, `git commit --amend` and
+// `git filter-branch` in every session, and gate `git push`.
 //
-// The push is the owner's and the last human checkpoint; history is never rewritten. See
-// CLAUDE.md -> "Commit hygiene" and ADR-0205. Wired up in .claude/settings.json under
+// History is never rewritten. The push is the owner's checkpoint: in a conductor session
+// (RLX_CONDUCTOR=1) it is denied outright, since nobody is there to approve it (ADR-0205); in a
+// human-started session it answers "ask", so the owner approves each push in the permission
+// prompt and the agent never pushes unseen. See CLAUDE.md -> "Commit hygiene". Wired up in .claude/settings.json under
 // hooks.PreToolUse with matcher "Bash|PowerShell".
 //
 // What is judged is the COMMAND POSITION of each simple command, not a substring: the line is
@@ -100,15 +102,28 @@ if (require.main === module) {
     process.stdout.write("{}");
     process.exit(0);
   }
+  if (hit === "git push" && process.env.RLX_CONDUCTOR !== "1") {
+    process.stdout.write(
+      JSON.stringify({
+        hookSpecificOutput: {
+          hookEventName: "PreToolUse",
+          permissionDecision: "ask",
+          permissionDecisionReason:
+            "A push is the repository owner's checkpoint: approve it only if you asked for it.",
+        },
+      }),
+    );
+    process.exit(0);
+  }
   process.stdout.write(
     JSON.stringify({
       hookSpecificOutput: {
         hookEventName: "PreToolUse",
         permissionDecision: "deny",
         permissionDecisionReason:
-          `Blocked "${hit}". Pushing is the repository owner's, and history is never rewritten ` +
-          `in this repo - no push, no reset --hard, no rebase, no commit --amend, no ` +
-          `filter-branch. Make a new commit instead of amending; leave the push to the owner. ` +
+          `Blocked "${hit}". History is never rewritten in this repo - no reset --hard, no ` +
+          `rebase, no commit --amend, no filter-branch - and a conductor session never pushes. ` +
+          `Make a new commit instead of amending; leave a conductor plan's push to the owner. ` +
           `See CLAUDE.md -> "Commit hygiene".`,
       },
     }),

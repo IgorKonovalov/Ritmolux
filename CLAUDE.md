@@ -110,8 +110,9 @@ docs/                # Full one-line-per-doc map: README.md "Repository layout".
 └── hooks/           # block-broad-git-add.js — enforces explicit-path staging;
                      #   block-attribution-trailers.js — denies agent attribution in a
                      #   commit, tag or PR message; block-push-and-history-rewrite.js —
-                     #   denies the push and the amend/rebase/reset this file forbids in
-                     #   prose, so that rule is mechanical rather than honour-system;
+                     #   denies the amend/rebase/reset this file forbids in prose and a
+                     #   conductor session's push, and turns a human session's push into a
+                     #   permission prompt the owner answers;
                      #   conductor-suite-lock.js and conductor-no-background.js — hold a
                      #   conductor session to ADR-0207's suite ledger and ADR-0205's
                      #   foreground rule. ALL of them DENY hooks, not advice.
@@ -292,7 +293,9 @@ audio + graphics**, where the usual "just allocate and log it" habits cause glit
   PowerShell tool's single-quoted here-string (`@'...'@`, closing `'@` at column 0), because the
   Bash tool mangles here-strings there. On every platform, keep the body plain ASCII (straight
   hyphens, no em-dashes, no internal double-quotes) or git may misparse it.
-- **Never rewrite history** (no amend/rebase/reset) and **never push** — the user pushes.
+- **Never rewrite history** (no amend/rebase/reset). **Push only when the owner asks for it**, in a
+  human-started session: the hook makes every push a permission prompt, so the owner approves each
+  one. A conductor session never pushes.
 
 ## Pitfalls to avoid
 

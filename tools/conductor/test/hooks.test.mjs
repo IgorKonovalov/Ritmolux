@@ -69,9 +69,16 @@ const PUSH_ALLOWED = [
   "git tag -a -f v0.1.0 -m 'chore: Release v0.1.0'",
 ];
 
+/** A push asks the owner in a human-started session; everything else in the list is denied. */
+const isPush = (command) => /push/.test(command);
+
 for (const command of PUSH_DENIED) {
-  test(`push hook denies: ${JSON.stringify(command)}`, () => {
-    assert.equal(decision(PUSH_HOOK, command), "deny");
+  const expected = isPush(command) ? "ask" : "deny";
+  test(`push hook answers ${expected}: ${JSON.stringify(command)}`, () => {
+    assert.equal(decision(PUSH_HOOK, command), expected);
+  });
+  test(`push hook denies under the conductor: ${JSON.stringify(command)}`, () => {
+    assert.equal(decision(PUSH_HOOK, command, { RLX_CONDUCTOR: "1" }), "deny");
   });
 }
 
